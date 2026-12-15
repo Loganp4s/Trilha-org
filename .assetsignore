@@ -1,8 +1,9 @@
-# Server-side code and database migrations must not be exposed as public assets
-/src/
-/supabase/
-/.github/
-/.git/
-README.md
+tools/
+docs/
+supabase/
+src/
+*.md
 wrangler.jsonc
 .assetsignore
+.git/
+.wrangler/
