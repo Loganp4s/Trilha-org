@@ -1,7 +1,7 @@
 const SUPABASE_URL = "https://prvsutyicrawtzqjsega.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hlHASxlkWPw08Jp-1taL9A_hQUoM5Um";
 const APP_ORIGIN = "https://trilha-concursos.loganpenalva123.workers.dev";
-const PRICE_CENTS = 1500;
+const PRICE_CENTS = 999; // promocao de lancamento (preco oficial R$ 15)
 const PRODUCT_DESCRIPTION = "Trilha — acesso vitalício";
 
 function json(data, status = 200) {
@@ -74,7 +74,7 @@ async function verifyPayment(env, payload) {
   const orders = await db(env, "billing_orders?select=id,user_id,amount_cents,status&order_nsu=eq." + encodeURIComponent(orderNsu) + "&limit=1");
   if (!Array.isArray(orders) || !orders.length) return { verified: false, reason: "order_not_found" };
   const order = orders[0];
-  if (order.amount_cents !== PRICE_CENTS) return { verified: false, reason: "amount_mismatch" };
+  if (![999,1500].includes(order.amount_cents)) return { verified: false, reason: "amount_mismatch" };
   if (order.status === "paid") return { verified: true, alreadyPaid: true, userId: order.user_id };
 
   const checkResponse = await fetch("https://api.checkout.infinitepay.io/payment_check", {
@@ -88,7 +88,7 @@ async function verifyPayment(env, payload) {
     })
   });
   const check = await checkResponse.json().catch(() => null);
-  if (!checkResponse.ok || !check?.success || check.paid !== true || Number(check.amount) !== PRICE_CENTS) {
+  if (!checkResponse.ok || !check?.success || check.paid !== true || ![999,1500].includes(Number(check.amount))) {
     return { verified: false, reason: "payment_not_confirmed" };
   }
 
@@ -153,7 +153,7 @@ async function handleApi(request, env) {
           redirect_url: APP_ORIGIN + "/?payment=return",
           webhook: { url: APP_ORIGIN + "/api/infinitepay-webhook", events: ["paid"] },
           items: [{ quantity: 1, price: PRICE_CENTS, description: PRODUCT_DESCRIPTION }],
-          options: { single_payment: true, valid_until: new Date(Date.now() + 30 * 86400000).toISOString() }
+          options: { single_payment: true, assured_installments: 3, valid_until: new Date(Date.now() + 30 * 86400000).toISOString() }
         })
       });
       const checkout = await checkoutResponse.json().catch(() => null);
