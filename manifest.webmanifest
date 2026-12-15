@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Trilha — Preparação para Concursos",
+  "short_name": "Trilha",
+  "description": "Sua jornada de preparação para concursos começa aqui.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f7fb",
+  "theme_color": "#101c35",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
