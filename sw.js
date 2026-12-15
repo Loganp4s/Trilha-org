@@ -1,5 +1,5 @@
-const CACHE='trilha-shell-v35';
-const QUESTIONS_CACHE='trilha-questions-v1';
+const CACHE='trilha-shell-v36';
+const QUESTIONS_CACHE='trilha-questions-v2';
 const SHELL=['/','/index.html','/manifest.webmanifest','/icon.svg','/icon-192.png','/icon-512.png'];
 const QUESTIONS=['/questions-1.js','/questions-2.js','/questions-3.js','/questions-4.js','/questions-5.js','/questions-6.js','/questions-7.js'];
 self.addEventListener('install',event=>{
