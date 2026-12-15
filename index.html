@@ -590,6 +590,11 @@ body.dark .goal-card p{color:#b3c6e2!important}
 .resume-card .btn{flex:none;margin:0!important}
 .resume-card h3{text-align:left}
 </style>
+
+<style>
+.resume-card .grow p{font-size:12.5px!important;line-height:1.5}
+.resume-card h3{font-size:16px!important;white-space:nowrap}
+</style>
 </head><body><div id="trilha-loader"><div class="tl-logo" id="tlLogo"></div><div class="tl-word">trilha<span>.</span></div>
 <div class="tl-ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle class="tl-track" cx="66" cy="66" r="58" fill="none" stroke-width="9"/><circle class="tl-bar" id="tlBar" cx="66" cy="66" r="58" fill="none" stroke-width="9" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div class="tl-pct" id="tlPct">0%</div></div>
 <div class="tl-phrase" id="tlPhrase">Abrindo sua trilha…</div></div><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
@@ -1038,7 +1043,7 @@ function reviewCard(){
  const pool=errorPool();
  if(!pool.length)return '';
  const subjects=[...new Set(pool.map(q=>q.subject))];
- return `<section class="resume-card" style="background:linear-gradient(120deg,#0a1a38,#0b4a3a)"><div class="grow"><h3>🎯 Revisão de erros</h3><p>Você tem ${pool.length} ${pool.length===1?'questão errada':'questões erradas'} aguardando revanche${subjects.length?` em ${subjects.slice(0,3).map(esc).join(', ')}${subjects.length>3?' e mais':''}`:''}. Acertou na revisão, ela sai da lista.</p></div><button class="btn white" id="startErrorReview">Refazer só os erros →</button></section>`;
+ return `<section class="resume-card" style="background:linear-gradient(120deg,#0a1a38,#0b4a3a)"><div class="grow"><h3>🎯 Revisão de erros</h3><p>Você tem ${pool.length} ${pool.length===1?'questão errada':'questões erradas'} aguardando revanche.</p></div><button class="btn white" id="startErrorReview">Refazer só os erros →</button></section>`;
 }
 function startErrorReview(questions){
  const pool=questions&&questions.length?questions:errorPool();
