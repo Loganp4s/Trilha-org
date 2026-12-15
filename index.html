@@ -740,7 +740,7 @@ async function finish(){
  const savingDone=showSaving();
  try{
   await apiFetch('/api/attempts',{method:'POST',body:JSON.stringify({exam_id:exam.id,exam_title:exam.title,level:exam.level,answers:{choices:[...answers],questionIds:exam.questions.map(q=>q.id)},correct,total,percent:last.percent,points:last.points})});
-  clearProgress();await loadAttempts();await refreshAccess();setScreen('result');if(exam.id.startsWith('desafio-dia'))localStorage.setItem(dailyKey(),'done');savingDone(true);if(last.percent>=70)setTimeout(confetti,700);
+  clearProgress();await loadAttempts();await refreshAccess();setScreen('result');if(exam.id.startsWith('desafio-dia'))localStorage.setItem(dailyKey(),'done');savingDone(true);finishing=false;if(last.percent>=70)setTimeout(confetti,700);
  }catch(error){savingDone(false);finishing=false;setTimeout(()=>alert(error.message),500);}
 }
 function reviewItem(q,i,chosen){let ok=chosen===q.answer;return `<div class="review-item ${ok?'correct':'incorrect'}"><button class="review-toggle" data-review="${i}"><span class="review-status">${ok?'✓':'×'}</span><span class="review-title"><b>Questão ${i+1}</b><small>${esc(q.subject)} · ${ok?'Você acertou':'Você errou'}</small></span><span class="review-answer">${chosen<0?'Em branco':`Sua resposta: ${letters[chosen]}`} · Gabarito: ${letters[q.answer]}</span><span>›</span></button><div class="review-content" id="review-${i}" hidden><p>${esc(q.statement)}</p><div class="review-options">${q.options.map((o,j)=>`<div class="${j===q.answer?'right-answer':''} ${j===chosen&&chosen!==q.answer?'wrong-answer':''}"><b>${letters[j]}</b><span>${o}</span>${j===q.answer?'✓':''}</div>`).join('')}</div><div class="explanation"><b>Entenda a resposta</b><p>${q.explanation}</p></div><span class="origin-tag">${q.origin||'Questão autoral'} · ${q.difficulty}</span></div></div>`}
@@ -983,7 +983,7 @@ function startErrorReview(questions){
  startExam({id:`revisao-erros-${Date.now()}`,level:picked[0].level,title:'Revisão de erros',subtitle:`${picked.length} questões que você errou antes`,questions:picked});
 }
 
-function startExam(e){
+function startExam(e){finishing=false;
  if(!requireExamAccess())return;
  exam=e;exam.timeLimitSec=timedMode?e.questions.length*180:null;answers=Array(e.questions.length).fill(-1);current=0;quizStartedAt=Date.now();saveProgress();
  setScreen('quiz');
