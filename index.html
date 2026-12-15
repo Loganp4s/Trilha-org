@@ -90,13 +90,49 @@ button:focus-visible,input:focus-visible{outline:3px solid #f5a62388;outline-off
 .forgot-link{background:none;border:0;color:var(--trilha2);font-weight:800;font-size:12px;padding:0;cursor:pointer}
 @media(max-width:1100px){.cargo-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.cargo-grid{grid-template-columns:1fr 1fr;gap:10px}.cargo-card{padding:14px}}
+
+/* Vendas, meta diária, painel e cronômetro */
+.landing{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+.landing-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:44px}
+.landing-hero{text-align:center;padding:26px 10px 10px}
+.landing-hero h1{font-size:clamp(32px,6vw,54px);line-height:1.08;margin:14px 0;color:var(--navy);letter-spacing:-1px}
+.landing-hero h1 em{color:var(--trilha2);font-style:normal}
+.landing-hero p{color:#52627d;font-size:17px;line-height:1.65;max-width:640px;margin:0 auto 26px}
+.landing-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.landing-cta .btn{padding:15px 26px;font-size:15px;border-radius:14px}
+.landing-proof{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:34px 0 8px}
+.landing-proof div{background:#fff;border:1px solid #e9edf4;border-radius:16px;padding:16px 22px;min-width:150px;text-align:center}
+.landing-proof b{font-size:24px;color:var(--navy);display:block}
+.landing-proof span{font-size:12px;color:#64748b}
+.landing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:36px 0}
+.landing-card{background:#fff;border:1px solid #e9edf4;border-radius:16px;padding:22px}
+.landing-card h3{margin:10px 0 6px;color:var(--navy)}
+.landing-card p{margin:0;color:#64748b;font-size:13px;line-height:1.6}
+.price-card{background:linear-gradient(125deg,#0d1f3f,#173763 60%,#0b6e57 135%);color:#fff;border-radius:20px;padding:34px;text-align:center;margin:20px 0}
+.price-card .price{font-size:52px;font-weight:800;margin:8px 0}
+.price-card p{color:#c6d4ee;line-height:1.65}
+.faq details{background:#fff;border:1px solid #e9edf4;border-radius:14px;padding:16px 20px;margin-bottom:10px}
+.faq summary{font-weight:800;color:var(--navy);cursor:pointer}
+.faq p{color:#52627d;line-height:1.65;font-size:14px}
+.goal-card{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid #e9edf4;border-radius:16px;padding:18px 20px;margin:0 0 20px;flex-wrap:wrap}
+.goal-card .flame{font-size:34px}
+.goal-card h3{margin:0 0 4px;color:var(--navy)}
+.goal-card p{margin:0;color:#64748b;font-size:13px}
+.goal-track{height:10px;background:#e9edf4;border-radius:99px;overflow:hidden;flex:1;min-width:180px}
+.goal-track i{display:block;height:100%;background:linear-gradient(90deg,#f5a623,#f97316);border-radius:99px}
+.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.timer-danger{color:#dc2626!important;font-weight:800}
+.mode-picker{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.mode-picker button{border:1px solid #dbe3ef;background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:12px;color:#52627d}
+.mode-picker button.selected{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media(max-width:820px){.landing-grid,.admin-grid{grid-template-columns:1fr}}
 </style></head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
 
 const SUPABASE_URL='https://prvsutyicrawtzqjsega.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_hlHASxlkWPw08Jp-1taL9A_hQUoM5Um';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let user=null, attempts=[], leaderboard=[], accessState=null, screen='home', level='Ensino Médio', exam=null, answers=[], current=0, last=null, practiceSize=20, profileMsg='', draftAvatar=undefined, navDepth=0, quizTimer=null, quizStartedAt=null;
+let user=null, attempts=[], leaderboard=[], accessState=null, screen='home', level='Ensino Médio', exam=null, answers=[], current=0, last=null, practiceSize=20,timedMode=false,adminStats=null,showAuth=false, profileMsg='', draftAvatar=undefined, navDepth=0, quizTimer=null, quizStartedAt=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const avatarHtml=(name,avatar,cls='avatar')=>`<span class="${cls}">${avatar?`<img src="${esc(avatar)}" alt="Foto de ${esc(name||'participante')}">`:esc((name||'P')[0].toUpperCase())}</span>`;
 const CATEGORIES=[
@@ -115,7 +151,7 @@ const CARGOS=[
  {id:'servicos',label:'Serviços Gerais / Zeladoria',icon:'⚒',desc:'Base comum para serviços gerais, limpeza e conservação.',subjects:['Língua Portuguesa','Matemática','Conhecimentos Gerais'],specific:['Segurança do Trabalho','Limpeza e Conservação']}
 ];
 
-async function loadAttempts(){if(!user)return;const {data,error}=await sb.from('attempts').select('*').order('created_at',{ascending:false});if(error){console.error(error);return}attempts=(data||[]).map(a=>({id:a.id,user:user.email,name:user.name,examId:a.exam_id,examTitle:a.exam_title,level:a.level,date:a.created_at,answers:a.answers,correct:a.correct,total:a.total,percent:a.percent,points:a.points}));}
+async function loadAttempts(){if(!user)return;const {data,error}=await sb.from('attempts').select('*').order('created_at',{ascending:false});if(error){console.error(error);return}attempts=(data||[]).map(a=>({id:a.id,user:user.email,name:user.name,examId:a.exam_id,examTitle:a.exam_title,level:a.level,date:a.created_at,answers:Array.isArray(a.answers)?a.answers:(a.answers?.choices||[]),questionIds:Array.isArray(a.answers)?[]:(a.answers?.questionIds||[]),correct:a.correct,total:a.total,percent:a.percent,points:a.points}));}
 async function apiFetch(path,options={}){const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)throw new Error('Sua sessão expirou. Entre novamente.');const response=await fetch(path,{...options,headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token,...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||data.detail||data.error||'Não foi possível concluir a operação.');return data;}
 async function refreshAccess(){if(!user){accessState=null;return}try{accessState=await apiFetch('/api/access',{method:'GET'});}catch(error){console.error('Acesso Trilha:',error);accessState=null;}}
 function accessBanner(){if(!accessState||accessState.hasAccess||!accessState.hasUsedTrial)return '';return `<section class="panel access-banner"><div><span class="eyebrow">SUA PRIMEIRA ETAPA FOI CONCLUÍDA</span><h3>Continue sua preparação sem limites.</h3><p>Desbloqueie todos os simulados, o banco de questões e os demais recursos com pagamento único de R$ 15.</p></div><button class="btn primary" data-buy>Desbloquear acesso vitalício · R$ 15</button></section>`;}
@@ -192,6 +228,46 @@ function goBack(){
  if(screen==='quiz'){if(confirm('Deseja sair da prova? O progresso salvo será descartado.')){clearProgress();if(navDepth>0)history.back();else setScreen('exams');}return;}
  if(navDepth>0)history.back();else setScreen('home');
 }
+
+function landing(){
+ const cargos=CARGOS.map(c=>`<div class="landing-card"><span class="category-icon">${c.icon}</span><h3>${c.label}</h3><p>${c.desc} Inclui ${c.specific.join(' e ')}.</p></div>`).join('');
+ $('#app').innerHTML=`<div class="landing">
+  <div class="landing-top"><div class="brand"><span class="brand-mark">${document.querySelector('.brand-mark')?.innerHTML||''}</span><span>trilha<span class="brand-dot">.</span></span></div><button class="btn outline" id="landingLogin">Já tenho conta · Entrar</button></div>
+  <section class="landing-hero"><span class="eyebrow">PREPARAÇÃO PARA CONCURSOS MUNICIPAIS E ESTADUAIS</span>
+   <h1>Estude pelo caminho certo,<br><em>um simulado de cada vez.</em></h1>
+   <p>Mais de 6.400 questões autorais no estilo das bancas, trilhas por cargo, revisão inteligente dos seus erros e ranking pra você medir sua evolução.</p>
+   <div class="landing-cta"><button class="btn primary" id="landingStart">🎁 Fazer meu primeiro simulado grátis</button></div>
+   <p style="font-size:13px;margin-top:14px">Sem cartão. Sem mensalidade. Depois do grátis, acesso vitalício por R$ 15.</p>
+  </section>
+  <section class="landing-proof">
+   <div><b>6.440</b><span>questões no banco</span></div>
+   <div><b>21</b><span>matérias</span></div>
+   <div><b>6</b><span>trilhas por cargo</span></div>
+   <div><b>R$ 15</b><span>uma única vez</span></div>
+  </section>
+  <div class="section-sub" style="text-align:center"><span class="eyebrow">TRILHAS POR CARGO</span><h2>Feito para o seu concurso</h2><p>Base comum + matérias específicas de cada cargo.</p></div>
+  <section class="landing-grid">${cargos}</section>
+  <section class="landing-grid">
+   <div class="landing-card"><span class="category-icon">🎯</span><h3>Revisão de erros</h3><p>Errou, ficou registrado. A Trilha monta uma prova só com o que você errou, até você acertar.</p></div>
+   <div class="landing-card"><span class="category-icon">◷</span><h3>Desempenho por matéria</h3><p>Veja exatamente onde está perdendo pontos e treine só aquilo, em sessões de 10, 20 ou 30 questões.</p></div>
+   <div class="landing-card"><span class="category-icon">♛</span><h3>Ranking opcional</h3><p>Compare seu desempenho com outros candidatos — só aparece quem quer aparecer.</p></div>
+  </section>
+  <section class="price-card"><span class="eyebrow" style="color:#ffd98a">ACESSO VITALÍCIO</span><div class="price">R$ 15</div>
+   <p>Pagamento único via Pix ou cartão. Todos os simulados, todas as matérias,<br>todas as trilhas por cargo — para sempre, sem mensalidade.</p>
+   <div class="landing-cta"><button class="btn white" id="landingStart2">Começar pelo simulado grátis →</button></div>
+  </section>
+  <section class="faq"><div class="section-sub"><span class="eyebrow">PERGUNTAS FREQUENTES</span><h2>Antes de começar</h2></div>
+   <details><summary>O primeiro simulado é grátis mesmo?</summary><p>Sim. Você cria a conta, faz uma prova completa ou um treino por matéria sem pagar nada. Só depois, se quiser continuar, paga R$ 15 uma única vez.</p></details>
+   <details><summary>Preciso pagar todo mês?</summary><p>Não. É pagamento único e o acesso é vitalício, incluindo as questões novas que forem adicionadas.</p></details>
+   <details><summary>As questões são de provas oficiais?</summary><p>São questões autorais, escritas no estilo e nos conteúdos que as bancas cobram, com gabarito comentado em todas.</p></details>
+   <details><summary>Funciona no celular?</summary><p>Sim, foi feito para o celular: dá para instalar na tela inicial e estudar de onde estiver, com a prova salva se você precisar parar no meio.</p></details>
+  </section>
+  <p style="text-align:center;color:#8490a3;font-size:12px;margin-top:30px">trilha. · <a href="/privacidade.html">Política de privacidade</a></p>
+ </div>`;
+ const go=()=>{showAuth=true;render();};
+ $('#landingLogin').onclick=go;$('#landingStart').onclick=go;$('#landingStart2').onclick=go;
+}
+
 function auth(){let mode='login';$('#app').innerHTML=`<div class="auth-page"><div class="auth-aside"><div class="brand light"><span class="brand-mark"><svg viewBox="0 0 48 48" role="img" aria-label="Trilha"><rect width="48" height="48" rx="13" fill="#12264a"/><path d="M10 38 C18 38 15 28 23 27 C31 26 29 17 36 15" fill="none" stroke="#35c79b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 7"/><circle cx="10" cy="38" r="3.4" fill="#fff"/><path d="M36 8 v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M36 8 l8 3.4 -8 3.4 z" fill="#f5a623"/></svg></span><span>trilha<span class="brand-dot">.</span></span></div><div class="auth-message"><span class="eyebrow">SUA JORNADA COMEÇA AQUI</span><h1>Um passo de cada vez.<br><em>Até a aprovação.</em></h1><p>Treine com simulados, entenda seus resultados e acompanhe sua evolução na preparação para concursos.</p><div class="auth-points"><span>✓ Questões comentadas</span><span>✓ Evolução acompanhada</span><span>✓ No seu ritmo</span></div></div><div class="auth-foot">PLATAFORMA DE PREPARAÇÃO PARA CONCURSOS</div></div><div class="auth-main"><form class="auth-card" id="authForm"><div class="mobile-brand brand"><span class="brand-mark"><svg viewBox="0 0 48 48" role="img" aria-label="Trilha"><rect width="48" height="48" rx="13" fill="#12264a"/><path d="M10 38 C18 38 15 28 23 27 C31 26 29 17 36 15" fill="none" stroke="#35c79b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 7"/><circle cx="10" cy="38" r="3.4" fill="#fff"/><path d="M36 8 v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M36 8 l8 3.4 -8 3.4 z" fill="#f5a623"/></svg></span><span>trilha<span class="brand-dot">.</span></span></div><span class="eyebrow">BEM-VINDO À TRILHA</span><h2 id="authTitle">Acesse sua conta</h2><p class="muted" id="authDesc">Continue de onde você parou.</p><label id="nameWrap" style="display:none">Nome completo<input id="name" placeholder="Como podemos te chamar?"></label><label>E-mail<input id="email" type="email" placeholder="voce@email.com" required></label><label>Senha<input id="password" type="password" placeholder="Sua senha" required></label><div style="text-align:right;margin-top:-4px"><button type="button" class="forgot-link" id="forgotPassword">Esqueci minha senha</button></div><div id="authError"></div><button class="btn primary full" id="authSubmit">Entrar na plataforma →</button><div class="auth-divider">OU</div><button type="button" class="google-btn" id="googleLogin"><span class="google-g">G</span> Continuar com Google</button><p class="switch-auth"><span id="switchText">Ainda não tem uma conta?</span> <button type="button" id="switchMode">Cadastre-se</button></p><div class="demo-note">🎁 <b>Primeiro simulado grátis.</b> Depois, acesso vitalício a tudo por R$ 15 (pagamento único). Seus resultados ficam salvos na sua conta, em qualquer dispositivo. <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></div></form></div></div>`;
 $('#switchMode').onclick=()=>{mode=mode==='login'?'register':'login';$('#nameWrap').style.display=mode==='register'?'grid':'none';$('#authTitle').textContent=mode==='register'?'Crie sua conta':'Acesse sua conta';$('#authDesc').textContent=mode==='register'?'Comece hoje a construir sua preparação.':'Continue de onde você parou.';$('#authSubmit').textContent=mode==='register'?'Criar minha conta':'Entrar na plataforma';$('#switchText').textContent=mode==='register'?'Já possui uma conta?':'Ainda não tem uma conta?';$('#switchMode').textContent=mode==='register'?'Fazer login':'Cadastre-se'};
 $('#googleLogin').onclick=async()=>{$('#googleLogin').disabled=true;const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}});if(error){$('#authError').innerHTML='<div class="error-msg"></div>';$('#authError .error-msg').textContent='Não foi possível entrar com Google: '+error.message;$('#googleLogin').disabled=false;}};
@@ -205,16 +281,16 @@ $('#forgotPassword').onclick=async()=>{
  if(error)$('#authError .error-msg').textContent='Não foi possível enviar: '+error.message;
 };
 $('#authForm').onsubmit=async e=>{e.preventDefault();let mail=$('#email').value.trim().toLowerCase(),pass=$('#password').value,n=$('#name').value.trim();$('#authSubmit').disabled=true;$('#authError').textContent='';try{if(mode==='register'){if(!n)throw new Error('Informe seu nome.');const {data,error}=await sb.auth.signUp({email:mail,password:pass,options:{data:{full_name:n}}});if(error)throw error;if(!data.session){$('#authError').innerHTML='<div class="success-msg">Cadastro iniciado! Confirme seu e-mail pelo link enviado para entrar na plataforma.</div>';return}await syncUser(data.user);render()}else{const {data,error}=await sb.auth.signInWithPassword({email:mail,password:pass});if(error)throw error;await syncUser(data.user);render()}}catch(err){$('#authError').innerHTML='<div class="error-msg"></div>';$('#authError .error-msg').textContent=err.message||'Não foi possível autenticar.'}finally{$('#authSubmit')&&($('#authSubmit').disabled=false)}};}
-function nav(){return `<aside class="sidebar"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 48 48" role="img" aria-label="Trilha"><rect width="48" height="48" rx="13" fill="#12264a"/><path d="M10 38 C18 38 15 28 23 27 C31 26 29 17 36 15" fill="none" stroke="#35c79b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 7"/><circle cx="10" cy="38" r="3.4" fill="#fff"/><path d="M36 8 v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M36 8 l8 3.4 -8 3.4 z" fill="#f5a623"/></svg></span><span>trilha<span class="brand-dot">.</span></span></div><div class="side-caption">MENU PRINCIPAL</div><nav>${[['home','⌂','Início'],['exams','▤','Simulados'],['history','◷','Meu desempenho'],['ranking','♛','Ranking'],['profile','◉','Perfil']].map(([id,ic,l])=>`<button class="nav-item ${screen===id?'active':''}" data-go="${id}"><span>${ic}</span>${l}</button>`).join('')}</nav><div class="side-bottom"><div class="side-tip">✧<strong>Consistência vence pressa.</strong><p>Pequenos avanços também são avanços.</p></div><button class="user-mini" data-go="profile">${avatarHtml(user.name,user.avatar)}<span><b>${esc(user.name)}</b><small>${user.showInRanking?'Aparecendo no ranking':'Fora do ranking'}</small></span>›</button></div></aside>`}
+function nav(){return `<aside class="sidebar"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 48 48" role="img" aria-label="Trilha"><rect width="48" height="48" rx="13" fill="#12264a"/><path d="M10 38 C18 38 15 28 23 27 C31 26 29 17 36 15" fill="none" stroke="#35c79b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 7"/><circle cx="10" cy="38" r="3.4" fill="#fff"/><path d="M36 8 v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M36 8 l8 3.4 -8 3.4 z" fill="#f5a623"/></svg></span><span>trilha<span class="brand-dot">.</span></span></div><div class="side-caption">MENU PRINCIPAL</div><nav>${[['home','⌂','Início'],['exams','▤','Simulados'],['history','◷','Meu desempenho'],['ranking','♛','Ranking'],['profile','◉','Perfil'],...(user.email===OWNER_EMAIL?[['admin','⚙','Painel do dono']]:[])].map(([id,ic,l])=>`<button class="nav-item ${screen===id?'active':''}" data-go="${id}"><span>${ic}</span>${l}</button>`).join('')}</nav><div class="side-bottom"><div class="side-tip">✧<strong>Consistência vence pressa.</strong><p>Pequenos avanços também são avanços.</p></div><button class="user-mini" data-go="profile">${avatarHtml(user.name,user.avatar)}<span><b>${esc(user.name)}</b><small>${user.showInRanking?'Aparecendo no ranking':'Fora do ranking'}</small></span>›</button></div></aside>`}
 function bottomNav(){return `<nav class="bottom-nav" aria-label="Navegação principal">${[['home','⌂','Início'],['exams','▤','Simulados'],['history','◷','Desempenho'],['ranking','♛','Ranking'],['profile','◉','Perfil']].map(([id,ic,l])=>`<button class="${screen===id?'active':''}" data-go="${id}"><span>${ic}</span>${l}</button>`).join('')}</nav>`}
 function stat(icon,label,value,detail){return `<div class="stat-card"><div class="stat-icon">${icon}</div><div><span>${label}</span><strong>${value}</strong><small>${detail}</small></div></div>`}
 function cardLevel(l,desc,icon){return `<button class="level-card" data-level="${l}"><span class="level-symbol">${icon}</span><span class="level-tag">MÓDULO DE ESTUDO</span><h3>${l}</h3><p>${desc}</p><div class="level-bottom"><span>3 simulados · 60 questões cada</span><span class="circle-arrow">→</span></div></button>`}
 function examCard(e,i){let list=mine().filter(a=>a.examId===e.id),best=list.reduce((m,a)=>Math.max(m,a.percent),0);return `<div class="exam-card"><div class="exam-card-top"><span class="exam-number">0${i+1}</span>${list.length?'<span class="completed-tag">✓ Realizada</span>':''}</div><span class="eyebrow">${e.level.toUpperCase()}</span><h3>${e.title}</h3><p>${e.subtitle}</p><div class="exam-facts"><span>▤ 60 questões</span><span>◷ Sem tempo limite</span></div>${list.length?`<div class="best-score"><span>Seu melhor resultado</span><b>${best}%</b></div>`:''}<button class="btn primary full" data-start="${e.id}">▶ ${list.length?'Refazer simulado':'Iniciar simulado'}</button></div>`}
-function home(){return `${resumeCard()}${accessState&&!accessState.hasAccess&&!accessState.hasUsedTrial?`<section class="free-note"><span class="free-ico">🎁</span><div><b>Seu primeiro simulado é grátis</b><p>Faça uma prova completa ou um treino por matéria sem pagar nada. Depois dela, o acesso vitalício a todos os simulados e a todo o banco de questões custa R$ 15, uma única vez.</p></div></section>`:''}${accessBanner()}<section class="welcome-card"><div class="welcome-copy"><span class="eyebrow pale">SUA PREPARAÇÃO, NO SEU RITMO</span><h2>Olá, ${esc(user.name.split(' ')[0])}.<br>Vamos dar o próximo passo?</h2><p>Escolha um simulado, pratique e descubra o quanto você já avançou.</p><button class="btn white" data-go="exams">Explorar simulados →</button></div><div class="welcome-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book-illustration">📚</div><span class="art-label">APRENDER • PRATICAR • EVOLUIR</span></div></section><section class="stats-grid">${stat('▤','Provas realizadas',mine().length,'Seu histórico de prática')}${stat('◎','Aproveitamento médio',avg()+'%','Média das suas tentativas')}${stat('♜','Melhor resultado',(mine().length?Math.max(...mine().map(a=>a.percent)):0)+'%','Sua maior pontuação')}${stat('✧','Pontos acumulados',mine().reduce((s,a)=>s+a.points,0),'10 pontos por acerto')}</section><div class="section-heading"><div><span class="eyebrow">COMECE POR AQUI</span><h2>Escolha seu nível</h2><p class="muted">Acesse provas preparadas para sua etapa de formação.</p></div><button class="text-btn" data-go="exams">Ver todos os simulados →</button></div><div class="level-grid">${cardLevel('Ensino Médio','Conhecimentos gerais para concursos de nível médio.','🎓')}${cardLevel('Ensino Superior','Conteúdos gerais cobrados em concursos de nível superior.','🏅')}</div><div class="section-heading"><div><span class="eyebrow">TREINO FOCADO</span><h2>Pratique por área</h2><p class="muted">Simulados curtos só das matérias que você quer reforçar.</p></div></div><div class="category-grid">${CATEGORIES.map(c=>`<button class="category-card" data-category="${c.id}"><span class="category-icon">${c.icon}</span><h3>${c.label}</h3><p>${c.desc}</p><b>Treinar ${practiceSize} questões →</b></button>`).join('')}</div><div class="bottom-grid"><section class="panel"><div class="panel-head"><div><h3>Continue sua jornada</h3><p>Seu último resultado</p></div><button class="text-btn" data-go="history">Histórico ›</button></div>${mine()[0]?`<div class="last-result"><div class="result-icon">🏅</div><div class="grow"><b>${mine()[0].examTitle}</b><small>${new Date(mine()[0].date).toLocaleDateString('pt-BR')} · ${mine()[0].correct}/${mine()[0].total} acertos</small></div><strong>${mine()[0].percent}%</strong></div>`:`<div class="empty-state"><div>▤</div><h3>Sua primeira prova espera por você</h3><p>Quando concluir um simulado, seu resultado aparecerá aqui.</p></div>`}</section><section class="panel quote-panel"><div class="quote-mark">“</div><h3>O conhecimento se constrói questão por questão.</h3><p>Não precisa acertar tudo hoje. Precisa continuar aprendendo.</p><span>UM DIA DE CADA VEZ</span></section></div>`}
+function home(){return `${resumeCard()}${goalCard()}${reviewCard()}${accessState&&!accessState.hasAccess&&!accessState.hasUsedTrial?`<section class="free-note"><span class="free-ico">🎁</span><div><b>Seu primeiro simulado é grátis</b><p>Faça uma prova completa ou um treino por matéria sem pagar nada. Depois dela, o acesso vitalício a todos os simulados e a todo o banco de questões custa R$ 15, uma única vez.</p></div></section>`:''}${accessBanner()}<section class="welcome-card"><div class="welcome-copy"><span class="eyebrow pale">SUA PREPARAÇÃO, NO SEU RITMO</span><h2>Olá, ${esc(user.name.split(' ')[0])}.<br>Vamos dar o próximo passo?</h2><p>Escolha um simulado, pratique e descubra o quanto você já avançou.</p><button class="btn white" data-go="exams">Explorar simulados →</button></div><div class="welcome-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book-illustration">📚</div><span class="art-label">APRENDER • PRATICAR • EVOLUIR</span></div></section><section class="stats-grid">${stat('▤','Provas realizadas',mine().length,'Seu histórico de prática')}${stat('◎','Aproveitamento médio',avg()+'%','Média das suas tentativas')}${stat('♜','Melhor resultado',(mine().length?Math.max(...mine().map(a=>a.percent)):0)+'%','Sua maior pontuação')}${stat('✧','Pontos acumulados',mine().reduce((s,a)=>s+a.points,0),'10 pontos por acerto')}</section><div class="section-heading"><div><span class="eyebrow">COMECE POR AQUI</span><h2>Escolha seu nível</h2><p class="muted">Acesse provas preparadas para sua etapa de formação.</p></div><button class="text-btn" data-go="exams">Ver todos os simulados →</button></div><div class="level-grid">${cardLevel('Ensino Médio','Conhecimentos gerais para concursos de nível médio.','🎓')}${cardLevel('Ensino Superior','Conteúdos gerais cobrados em concursos de nível superior.','🏅')}</div><div class="section-heading"><div><span class="eyebrow">TREINO FOCADO</span><h2>Pratique por área</h2><p class="muted">Simulados curtos só das matérias que você quer reforçar.</p></div></div><div class="category-grid">${CATEGORIES.map(c=>`<button class="category-card" data-category="${c.id}"><span class="category-icon">${c.icon}</span><h3>${c.label}</h3><p>${c.desc}</p><b>Treinar ${practiceSize} questões →</b></button>`).join('')}</div><div class="bottom-grid"><section class="panel"><div class="panel-head"><div><h3>Continue sua jornada</h3><p>Seu último resultado</p></div><button class="text-btn" data-go="history">Histórico ›</button></div>${mine()[0]?`<div class="last-result"><div class="result-icon">🏅</div><div class="grow"><b>${mine()[0].examTitle}</b><small>${new Date(mine()[0].date).toLocaleDateString('pt-BR')} · ${mine()[0].correct}/${mine()[0].total} acertos</small></div><strong>${mine()[0].percent}%</strong></div>`:`<div class="empty-state"><div>▤</div><h3>Sua primeira prova espera por você</h3><p>Quando concluir um simulado, seu resultado aparecerá aqui.</p></div>`}</section><section class="panel quote-panel"><div class="quote-mark">“</div><h3>O conhecimento se constrói questão por questão.</h3><p>Não precisa acertar tudo hoje. Precisa continuar aprendendo.</p><span>UM DIA DE CADA VEZ</span></section></div>`}
 function examsView(){
  const pool=questionBank.filter(q=>q.level===level);
  const subjects=[...new Set(pool.map(q=>q.subject))];
- return `${resumeCard()}${accessBanner()}
+ return `${resumeCard()}${reviewCard()}${accessBanner()}
  <div class="intro-row"><div><span class="eyebrow">BIBLIOTECA DE QUESTÕES</span><h2>Qual será seu próximo desafio?</h2><p class="muted">Faça um simulado completo, treine uma área ou foque numa matéria específica.</p></div><div class="question-total">▤ <b>${questionBank.length}</b><span>questões disponíveis</span></div></div>
  <div class="level-tabs"><button class="${level==='Ensino Médio'?'selected':''}" data-level="Ensino Médio">🎓 Ensino Médio <span>${questionBank.filter(q=>q.level==='Ensino Médio').length}</span></button><button class="${level==='Ensino Superior'?'selected':''}" data-level="Ensino Superior">🏅 Ensino Superior <span>${questionBank.filter(q=>q.level==='Ensino Superior').length}</span></button></div>
  <div class="section-sub"><span class="eyebrow">TREINO FOCADO</span><h2>Simulados por área</h2><p>Questões só das matérias da área escolhida, no nível selecionado.</p></div>
@@ -222,6 +298,7 @@ function examsView(){
  <div class="category-grid">${CATEGORIES.map(c=>{const count=pool.filter(q=>c.subjects.includes(q.subject)).length;return `<button class="category-card" data-category="${c.id}"><span class="category-icon">${c.icon}</span><h3>${c.label}</h3><p>${c.desc}</p><b>Treinar ${Math.min(practiceSize,count)} questões · ${count} no banco →</b></button>`}).join('')}</div>
  <div class="section-sub"><span class="eyebrow">MATÉRIA ESPECÍFICA</span><h2>Treinar uma matéria</h2><p>Escolha a matéria e gere um treino focado (até ${practiceSize} questões).</p></div>
  <div class="subject-chips">${subjects.map(s=>`<button class="subject-chip" data-subject="${esc(s)}">${esc(s)}<span>${pool.filter(q=>q.subject===s).length} questões</span></button>`).join('')}</div>
+ <div class="mode-picker"><span class="muted" style="font-size:12px;font-weight:800">MODO:</span><button data-mode="livre" class="${timedMode?'':'selected'}">Sem tempo</button><button data-mode="banca" class="${timedMode?'selected':''}">⏱ Cronometrado (3 min/questão)</button></div>
  <div class="section-sub"><span class="eyebrow">TRILHAS POR CARGO</span><h2>Estude para o seu cargo</h2><p>Treinos com a base comum e as matérias específicas de cada cargo, já incluídas no banco de questões.</p></div>
  <div class="cargo-grid">${CARGOS.map(c=>`<button class="cargo-card" data-cargo="${c.id}"><span class="category-icon">${c.icon}</span><h3>${c.label}</h3><p>${c.desc}</p><span class="cargo-tag">INCLUI ESPECÍFICAS: ${c.specific.join(' · ').toUpperCase()}</span><p style="margin-top:10px"><b>Treinar base + específicas (${practiceSize} questões) →</b></p></button>`).join('')}</div>
  <div class="section-sub"><span class="eyebrow">SIMULADO COMPLETO</span><h2>Provas de 60 questões</h2><p>Como na prova de verdade: todas as matérias misturadas.</p></div>
@@ -248,7 +325,7 @@ async function finish(){
  let correct=answers.reduce((s,a,i)=>s+(a===exam.questions[i].answer?1:0),0);
  last={id:String(Date.now()),user:user.email,name:user.name,examId:exam.id,examTitle:exam.title,level:exam.level,date:new Date().toISOString(),answers:[...answers],correct,total,percent:Math.round(correct/total*100),points:correct*10};
  try{
-  await apiFetch('/api/attempts',{method:'POST',body:JSON.stringify({exam_id:exam.id,exam_title:exam.title,level:exam.level,answers:[...answers],correct,total,percent:last.percent,points:last.points})});
+  await apiFetch('/api/attempts',{method:'POST',body:JSON.stringify({exam_id:exam.id,exam_title:exam.title,level:exam.level,answers:{choices:[...answers],questionIds:exam.questions.map(q=>q.id)},correct,total,percent:last.percent,points:last.points})});
   clearProgress();await loadAttempts();await refreshAccess();setScreen('result');
  }catch(error){alert(error.message);}
 }
@@ -262,7 +339,7 @@ function resultView(){
  <div class="result-stats">${stat('✓','Acertos',last.correct,'Respostas corretas')}${stat('×','Erros',last.total-last.correct,'Pontos para revisar')}${stat('▤','Questões',last.total,'Total da prova')}${stat('🏅','Pontuação',last.points,'Pontos conquistados')}</div>
  <section class="panel" style="margin-top:16px"><div class="panel-head"><div><h3>Desempenho por matéria</h3><p>Comece a revisão pelas matérias com menor aproveitamento.</p></div></div>
  <div class="breakdown">${breakdown.map(([s,v])=>`<div class="breakdown-row"><b>${esc(s)}</b><div class="breakdown-track"><i style="width:${Math.round(v.correct/v.total*100)}%"></i></div><span>${v.correct}/${v.total} · ${Math.round(v.correct/v.total*100)}%</span></div>`).join('')}</div></section>
- <div class="review-heading"><div><span class="eyebrow">APRENDA COM O RESULTADO</span><h2>Gabarito comentado</h2><p class="muted">Confira suas respostas e entenda cada questão.</p></div><button class="btn outline" data-go="exams">Voltar aos simulados</button></div>
+ <div class="review-heading"><div><span class="eyebrow">APRENDA COM O RESULTADO</span><h2>Gabarito comentado</h2><p class="muted">Confira suas respostas e entenda cada questão.</p></div>${exam.questions.some((q,i)=>last.answers[i]!==q.answer)?'<button class="btn primary" id="reviewThisExam">🎯 Refazer só os erros desta prova</button>':''}<button class="btn outline" id="shareResult">📤 Compartilhar resultado</button><button class="btn outline" data-go="exams">Voltar aos simulados</button></div>
  <div class="review-list">${exam.questions.map((q,i)=>reviewItem(q,i,last.answers[i])).join('')}</div>`;
 }
 function historyView(){return `<div class="intro-row"><div><span class="eyebrow">SEU CAMINHO ATÉ AQUI</span><h2>Histórico de simulados</h2><p class="muted">Cada tentativa é uma oportunidade de aprender.</p></div><div class="question-total">◷ <b>${mine().length}</b><span>tentativas</span></div></div>${mine().length?`<div class="history-summary"><div><span>Média geral</span><b>${avg()}%</b></div><div><span>Melhor resultado</span><b>${Math.max(...mine().map(a=>a.percent))}%</b></div><div><span>Pontos acumulados</span><b>${mine().reduce((s,a)=>s+a.points,0)}</b></div></div><div class="panel table-panel"><div class="panel-head"><div><h3>Suas tentativas</h3><p>Resultados salvos na sua conta</p></div></div>${mine().map(a=>`<div class="history-row"><div class="history-icon">▤</div><div class="grow"><b>${a.examTitle}</b><small>${new Date(a.date).toLocaleDateString('pt-BR')} · ${a.correct}/${a.total} acertos</small></div><div class="history-score"><b>${a.percent}%</b><small>${a.points} pontos</small></div></div>`).join('')}</div>`:`<div class="empty-state"><div>◷</div><h3>Ainda não há resultados</h3><p>Conclua seu primeiro simulado para acompanhar sua evolução.</p></div>`}`}
@@ -358,9 +435,102 @@ function resumeCard(){
  return `<section class="resume-card"><div class="grow"><h3>⏸ Você tem uma prova em andamento</h3><p>${esc(saved.title)} · ${answered} de ${saved.questions.length} respondidas · salva automaticamente neste aparelho.</p></div><button class="btn white" id="resumeExam">Continuar de onde parei →</button><button class="btn outline" id="discardExam" style="background:transparent;color:#fff;border-color:#ffffff55">Descartar</button></section>`;
 }
 
+
+
+function streakInfo(){
+ const days=new Set(attempts.map(a=>new Date(a.date).toDateString()));
+ const today=new Date();let streak=0;const cursor=new Date(today);
+ if(!days.has(cursor.toDateString()))cursor.setDate(cursor.getDate()-1);
+ while(days.has(cursor.toDateString())){streak++;cursor.setDate(cursor.getDate()-1);}
+ const todayQuestions=attempts.filter(a=>new Date(a.date).toDateString()===today.toDateString()).reduce((s,a)=>s+(a.total||0),0);
+ return {streak,todayQuestions,goal:10};
+}
+function goalCard(){
+ const {streak,todayQuestions,goal}=streakInfo();
+ const pct=Math.min(100,Math.round(todayQuestions/goal*100));
+ return `<section class="goal-card"><span class="flame">${streak>0?'🔥':'🌱'}</span><div><h3>${streak>0?streak+(streak===1?' dia':' dias')+' de sequência':'Comece sua sequência hoje'}</h3><p>Meta diária: ${todayQuestions} de ${goal} questões ${todayQuestions>=goal?'· meta batida, parabéns! 🎉':'· faltam '+(goal-todayQuestions)}</p></div><div class="goal-track"><i style="width:${pct}%"></i></div></section>`;
+}
+
+
+const OWNER_EMAIL='loganpenalva123@gmail.com';
+function adminView(){
+ if(!adminStats)return `<div class="panel"><p class="muted">Carregando números…</p></div>`;
+ const s=adminStats;
+ const money=v=>'R$ '+(v/100).toFixed(2).replace('.',',');
+ return `<div class="intro-row"><div><span class="eyebrow">PAINEL DO DONO</span><h2>Usuários e vendas</h2><p class="muted">Atualizado agora · só você vê esta tela.</p></div><button class="btn outline" id="adminReload">↻ Atualizar</button></div>
+ <section class="admin-grid">
+  ${stat('◉','Usuários cadastrados',s.users,'contas criadas')}
+  ${stat('▤','Simulados feitos',s.attempts,s.attemptsToday+' hoje')}
+  ${stat('🎁','Acessos cortesia',s.gifts,'liberados por você')}
+  ${stat('💳','Vendas pagas',s.paidOrders,money(s.revenueCents)+' arrecadados')}
+  ${stat('⏳','Pedidos pendentes',s.pendingOrders,'geraram link e não pagaram')}
+  ${stat('♛','Com acesso total',s.activeAccess,'pagantes + cortesias')}
+ </section>
+ <section class="panel"><div class="panel-head"><div><h3>Últimos pedidos</h3><p>Pedidos de compra mais recentes</p></div></div>
+ ${s.recentOrders.length?s.recentOrders.map(o=>`<div class="history-row"><div><b>${esc(o.status==='paid'?'✅ Pago':o.status==='pending'?'⏳ Pendente':'❌ '+esc(o.status))}</b><small>${new Date(o.created_at).toLocaleString('pt-BR')}</small></div><b>${money(o.amount_cents)}</b></div>`).join(''):'<p class="muted">Nenhum pedido ainda.</p>'}
+ </section>`;
+}
+async function loadAdmin(){
+ try{adminStats=await apiFetch('/api/admin/stats');}catch(e){adminStats={users:'—',attempts:'—',attemptsToday:0,gifts:'—',paidOrders:'—',revenueCents:0,pendingOrders:'—',activeAccess:'—',recentOrders:[]};}
+ if(screen==='admin')render();
+}
+
+
+async function shareResult(){
+ const c=document.createElement('canvas');c.width=1080;c.height=1080;
+ const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#0d1f3f');g.addColorStop(.6,'#173763');g.addColorStop(1,'#0b6e57');
+ x.fillStyle=g;x.fillRect(0,0,1080,1080);
+ x.strokeStyle='#35c79b';x.lineWidth=16;x.lineCap='round';x.setLineDash([0.1,34]);
+ x.beginPath();x.moveTo(120,880);x.bezierCurveTo(380,880,340,640,540,620);x.bezierCurveTo(740,600,700,420,860,380);x.stroke();
+ x.setLineDash([]);x.fillStyle='#fff';x.beginPath();x.arc(120,880,26,0,7);x.fill();
+ x.strokeStyle='#fff';x.lineWidth=14;x.beginPath();x.moveTo(860,300);x.lineTo(860,420);x.stroke();
+ x.fillStyle='#f5a623';x.beginPath();x.moveTo(860,300);x.lineTo(980,338);x.lineTo(860,376);x.closePath();x.fill();
+ x.fillStyle='#fff';x.textAlign='center';
+ x.font='800 64px Manrope, sans-serif';x.fillText('trilha.',540,150);
+ x.font='600 40px Manrope, sans-serif';x.fillStyle='#c6d4ee';
+ x.fillText(last.examTitle.slice(0,44),540,250);
+ x.fillStyle='#fff';x.font='800 230px Manrope, sans-serif';x.fillText(last.percent+'%',540,540);
+ x.font='600 44px Manrope, sans-serif';x.fillStyle='#ffd98a';
+ x.fillText(last.correct+' de '+last.total+' questões certas',540,640);
+ x.fillStyle='#c6d4ee';x.font='600 38px Manrope, sans-serif';
+ x.fillText('Preparação para concursos · primeiro simulado grátis',540,985);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+ const file=new File([blob],'meu-resultado-trilha.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'Meu resultado na Trilha',text:`Fiz ${last.percent}% no simulado da Trilha!`});return;}catch(e){if(e.name==='AbortError')return;}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-resultado-trilha.png';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+function errorPool(){
+ const byId=new Map(questionBank.map(q=>[q.id,q]));
+ const status=new Map();
+ [...attempts].reverse().forEach(a=>{
+  (a.questionIds||[]).forEach((id,i)=>{
+   const q=byId.get(id);if(!q)return;
+   status.set(id,a.answers[i]===q.answer?'ok':'erro');
+  });
+ });
+ return [...status.entries()].filter(([,s])=>s==='erro').map(([id])=>byId.get(id)).filter(Boolean);
+}
+function reviewCard(){
+ const pool=errorPool();
+ if(!pool.length)return '';
+ const subjects=[...new Set(pool.map(q=>q.subject))];
+ return `<section class="resume-card" style="background:linear-gradient(120deg,#3b1d5e,#5b2a86)"><div class="grow"><h3>🎯 Revisão de erros</h3><p>Você tem ${pool.length} ${pool.length===1?'questão errada':'questões erradas'} aguardando revanche${subjects.length?` em ${subjects.slice(0,3).map(esc).join(', ')}${subjects.length>3?' e mais':''}`:''}. Acertou na revisão, ela sai da lista.</p></div><button class="btn white" id="startErrorReview">Refazer só os erros →</button></section>`;
+}
+function startErrorReview(questions){
+ const pool=questions&&questions.length?questions:errorPool();
+ if(!pool.length){alert('Nenhum erro pendente. Parabéns!');return;}
+ const picked=[...pool].sort(()=>Math.random()-.5).slice(0,30);
+ startExam({id:`revisao-erros-${Date.now()}`,level:picked[0].level,title:'Revisão de erros',subtitle:`${picked.length} questões que você errou antes`,questions:picked});
+}
+
 function startExam(e){
  if(!requireExamAccess())return;
- exam=e;answers=Array(e.questions.length).fill(-1);current=0;quizStartedAt=Date.now();saveProgress();
+ exam=e;exam.timeLimitSec=timedMode?e.questions.length*180:null;answers=Array(e.questions.length).fill(-1);current=0;quizStartedAt=Date.now();saveProgress();
  setScreen('quiz');
 }
 function startPractice(subjects,label,idPrefix){
@@ -369,7 +539,7 @@ function startPractice(subjects,label,idPrefix){
  const picked=[...pool].sort(()=>Math.random()-.5).slice(0,Math.min(practiceSize,pool.length));
  startExam({id:`${idPrefix}-${Date.now()}`,level,title:`Treino de ${label} · ${level}`,subtitle:`${picked.length} questões de ${label}`,questions:picked});
 }
-function render(){if(!user){auth();return}if(accessState&&accessState.hasUsedTrial&&!accessState.hasAccess&&!['result','exams'].includes(screen))screen='exams';let title={home:'Visão geral',exams:'Biblioteca de simulados',quiz:'Em andamento',result:'Resultado',history:'Meu desempenho',ranking:'Ranking de participantes',profile:'Meu perfil'}[screen];let body={home,exams:examsView,quiz:quizView,result:resultView,history:historyView,ranking:rankingView,profile:profileView}[screen]();$('#app').innerHTML=`<div class="app-shell">${nav()}<main class="main-area"><header class="topbar">${screen!=='home'?'<button class="back-top" id="goBack" aria-label="Voltar">←</button>':''}<button class="icon-btn mobile-toggle" id="toggleMenu" aria-label="Abrir menu">☰</button><div><div class="breadcrumb">TRILHA <span>/</span> ${title.toUpperCase()}</div><h1>${title}</h1></div><div class="top-actions"><span class="top-date">${new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'long'}).format(new Date())}</span><button class="avatar top-avatar" data-go="profile" aria-label="Meu perfil">${user.avatar?`<img src="${esc(user.avatar)}" alt="Sua foto de perfil">`:esc(user.name[0].toUpperCase())}</button></div></header><div class="content">${body}</div><footer class="app-footer"><span>TRILHA © 2026</span><span>Seu próximo passo começa com uma questão.</span></footer></main>${bottomNav()}</div>`;
+function render(){if(!user){if(showAuth)auth();else landing();return}if(accessState&&accessState.hasUsedTrial&&!accessState.hasAccess&&!['result','exams'].includes(screen))screen='exams';let title={home:'Visão geral',exams:'Biblioteca de simulados',quiz:'Em andamento',result:'Resultado',history:'Meu desempenho',ranking:'Ranking de participantes',profile:'Meu perfil',admin:'Painel do dono'}[screen];let body={home,exams:examsView,quiz:quizView,result:resultView,history:historyView,ranking:rankingView,profile:profileView,admin:adminView}[screen]();$('#app').innerHTML=`<div class="app-shell">${nav()}<main class="main-area"><header class="topbar">${screen!=='home'?'<button class="back-top" id="goBack" aria-label="Voltar">←</button>':''}<button class="icon-btn mobile-toggle" id="toggleMenu" aria-label="Abrir menu">☰</button><div><div class="breadcrumb">TRILHA <span>/</span> ${title.toUpperCase()}</div><h1>${title}</h1></div><div class="top-actions"><span class="top-date">${new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'long'}).format(new Date())}</span><button class="avatar top-avatar" data-go="profile" aria-label="Meu perfil">${user.avatar?`<img src="${esc(user.avatar)}" alt="Sua foto de perfil">`:esc(user.name[0].toUpperCase())}</button></div></header><div class="content">${body}</div><footer class="app-footer"><span>TRILHA © 2026</span><span>Seu próximo passo começa com uma questão.</span></footer></main>${bottomNav()}</div>`;
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setScreen(b.dataset.go));document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Gerando pagamento...';try{const result=await apiFetch('/api/create-checkout',{method:'POST',body:'{}'});location.href=result.url;}catch(error){alert(error.message);b.disabled=false;b.textContent='Desbloquear acesso vitalício · R$ 15';}});document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level;if(screen!=='exams')screen='exams';render()});document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{if(!requireExamAccess())return;startExam(exams.find(e=>e.id===b.dataset.start))});document.querySelectorAll('[data-random-start]').forEach(b=>b.onclick=()=>{const pool=questionBank.filter(q=>q.level===level&&!['Pedagogia','Legislação Educacional','Nutrição e Segurança Alimentar','Higiene e Manipulação de Alimentos','Legislação de Trânsito','Segurança Pública e Direitos Humanos','Redação Oficial','Arquivologia e Atendimento ao Público','SUS e Saúde Coletiva','Epidemiologia Básica','Segurança do Trabalho','Limpeza e Conservação'].includes(q.subject));const picked=[...pool].sort(()=>Math.random()-.5).slice(0,60);startExam({id:`random-${Date.now()}`,level,title:`Simulado aleatório · ${level}`,subtitle:`60 questões sorteadas do banco de ${questionBank.length}`,questions:picked})});document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{answers[current]=Number(b.dataset.answer);saveProgress();render()});document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{current=Number(b.dataset.jump);saveProgress();render()});document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{let el=$(`#review-${b.dataset.review}`);el.hidden=!el.hidden;b.lastElementChild.textContent=el.hidden?'›':'⌄'});$('#next')?.addEventListener('click',()=>{current++;saveProgress();render()});$('#prev')?.addEventListener('click',()=>{current--;saveProgress();render()});$('#finish')?.addEventListener('click',()=>{let blank=answers.filter(a=>a<0).length;if(blank&&!confirm(`Você deixou ${blank} questão(ões) sem resposta. Deseja finalizar mesmo assim?`))return;finish()});$('#finish2')?.addEventListener('click',()=>{let blank=answers.filter(a=>a<0).length;if(blank&&!confirm(`Você deixou ${blank} questão(ões) sem resposta. Deseja finalizar mesmo assim?`))return;finish()});$('#exitQuiz')?.addEventListener('click',goBack);$('#goBack')?.addEventListener('click',goBack);$('#logout')?.addEventListener('click',async()=>{await sb.auth.signOut();user=null;attempts=[];leaderboard=[];profileMsg='';draftAvatar=undefined;navDepth=0;history.replaceState({screen:'home'},'',location.pathname+'#home');screen='home';render()});$('#toggleMenu')?.addEventListener('click',()=>$('.sidebar').classList.toggle('open'));
 document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{const c=CATEGORIES.find(x=>x.id===b.dataset.category);if(c)startPractice(c.subjects,c.label,'practice-'+c.id);});
 document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>startPractice([b.dataset.subject],b.dataset.subject,'practice-subject'));
@@ -377,11 +547,17 @@ document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{practiceSize=
 $('#photoInput')?.addEventListener('change',e=>handlePhoto(e.target.files[0]));
 $('#removePhoto')?.addEventListener('click',()=>{draftAvatar=null;profileMsg='';render();});
 $('#saveProfile')?.addEventListener('click',saveProfile);
+$('#adminReload')?.addEventListener('click',()=>{adminStats=null;render();loadAdmin();});
+if(screen==='admin'&&!adminStats)loadAdmin();
+$('#shareResult')?.addEventListener('click',shareResult);
+$('#startErrorReview')?.addEventListener('click',()=>startErrorReview());
+$('#reviewThisExam')?.addEventListener('click',()=>startErrorReview(exam.questions.filter((q,i)=>last.answers[i]!==q.answer)));
 $('#resumeExam')?.addEventListener('click',()=>{const saved=loadProgress();if(!saved)return;if(!requireExamAccess())return;exam={id:saved.examId,level:saved.level,title:saved.title,subtitle:'Prova retomada',questions:saved.questions};answers=saved.answers;current=Math.min(saved.current,saved.questions.length-1);quizStartedAt=saved.startedAt||Date.now();setScreen('quiz');});
 $('#discardExam')?.addEventListener('click',()=>{if(confirm('Descartar a prova em andamento?')){clearProgress();render();}});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{timedMode=b.dataset.mode==='banca';render();});
 document.querySelectorAll('[data-cargo]').forEach(b=>b.onclick=()=>{const c=CARGOS.find(x=>x.id===b.dataset.cargo);if(c)startPractice([...c.subjects,...c.specific],c.label,'cargo-'+c.id);});
 clearInterval(quizTimer);
-if(screen==='quiz'&&quizStartedAt){const tick=()=>{const el=document.querySelector('#quizTimer');if(!el)return;const s=Math.floor((Date.now()-quizStartedAt)/1000);el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};tick();quizTimer=setInterval(tick,1000);}
+if(screen==='quiz'&&quizStartedAt){const tick=()=>{const el=document.querySelector('#quizTimer');if(!el)return;const elapsed=Math.floor((Date.now()-quizStartedAt)/1000);let s=elapsed;if(exam&&exam.timeLimitSec){s=Math.max(0,exam.timeLimitSec-elapsed);el.classList.toggle('timer-danger',s<60);if(s<=0){clearInterval(quizTimer);alert('⏱ Tempo esgotado! A prova será finalizada com as respostas marcadas.');finish();return;}}el.textContent=(exam&&exam.timeLimitSec?'⏱ ':'')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};tick();quizTimer=setInterval(tick,1000);}
 
 }
 sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recoveryMode=true;recoveryView();}});
