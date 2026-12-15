@@ -996,7 +996,7 @@ async function shareResult(){
  const rg=x.createLinearGradient(325,545,755,975);rg.addColorStop(0,'#7ef0c9');rg.addColorStop(1,'#14b981');
  x.strokeStyle=rg;x.lineCap='round';x.beginPath();
  x.arc(540,760,215,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(last.percent,2)/100);x.stroke();
- x.textAlign='center';x.fillStyle='#fff';x.font='800 150px Sora, sans-serif';
+ x.textAlign='center';x.fillStyle='#fff';x.font='800 '+(last.percent>=100?118:150)+'px Sora, sans-serif';
  x.fillText(last.percent+'%',540,815);
  // acertos
  x.textAlign='center';x.font='800 88px Sora, sans-serif';x.fillStyle='#fff';
