@@ -75,7 +75,14 @@ async function verifyPayment(env, payload) {
   if (!Array.isArray(orders) || !orders.length) return { verified: false, reason: "order_not_found" };
   const order = orders[0];
   if (![999,1500].includes(order.amount_cents)) return { verified: false, reason: "amount_mismatch" };
-  if (order.status === "paid") return { verified: true, alreadyPaid: true, userId: order.user_id };
+  if (order.status === "paid") {
+    await db(env, "access_entitlements", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=representation",
+      body: { user_id: order.user_id, active: true, source: "purchase", updated_at: new Date().toISOString() }
+    });
+    return { verified: true, alreadyPaid: true, userId: order.user_id };
+  }
 
   const checkResponse = await fetch("https://api.checkout.infinitepay.io/payment_check", {
     method: "POST",
@@ -92,14 +99,14 @@ async function verifyPayment(env, payload) {
     return { verified: false, reason: "payment_not_confirmed" };
   }
 
-  await db(env, "billing_orders?order_nsu=eq." + encodeURIComponent(orderNsu), {
-    method: "PATCH",
-    body: { status: "paid", transaction_nsu: transactionNsu, invoice_slug: slug, paid_at: new Date().toISOString() }
-  });
   await db(env, "access_entitlements", {
     method: "POST",
     prefer: "resolution=merge-duplicates,return=representation",
     body: { user_id: order.user_id, active: true, source: "purchase", updated_at: new Date().toISOString() }
+  });
+  await db(env, "billing_orders?order_nsu=eq." + encodeURIComponent(orderNsu), {
+    method: "PATCH",
+    body: { status: "paid", transaction_nsu: transactionNsu, invoice_slug: slug, paid_at: new Date().toISOString() }
   });
   return { verified: true, alreadyPaid: false, userId: order.user_id };
 }
