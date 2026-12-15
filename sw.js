@@ -1,4 +1,4 @@
-const CACHE='trilha-shell-v13';
+const CACHE='trilha-shell-v14';
 const APP_SHELL=['/','/index.html','/manifest.webmanifest','/icon.svg','/questions-1.js','/questions-2.js','/questions-3.js','/questions-4.js','/questions-5.js','/questions-6.js','/questions-7.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(APP_SHELL)));self.skipWaiting();});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
