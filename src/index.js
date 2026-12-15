@@ -265,6 +265,16 @@ export default {
     if (request.method === "OPTIONS") {
       return cors(new Response(null, { status: 204 }), origin);
     }
+    if (url.pathname === "/.well-known/assetlinks.json") {
+      return new Response(JSON.stringify([{
+        relation: ["delegate_permission/common.handle_all_urls"],
+        target: {
+          namespace: "android_app",
+          package_name: "dev.workers.trilhaapp.trilha_concursos.twa",
+          sha256_cert_fingerprints: ["37:12:5F:37:FD:CF:C5:D8:8E:16:53:55:B2:43:FA:87:C7:50:5F:B7:E9:54:42:BB:2D:E0:4E:3D:CD:0C:E4:51"]
+        }
+      }]), { headers: { "content-type": "application/json" } });
+    }
     if (new URL(request.url).pathname.startsWith("/api/")) {
       return cors(await handleApi(request, env), origin);
     }
