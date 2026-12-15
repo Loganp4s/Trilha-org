@@ -1,0 +1,233 @@
+const SUPABASE_URL = "https://prvsutyicrawtzqjsega.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hlHASxlkWPw08Jp-1taL9A_hQUoM5Um";
+const APP_ORIGIN = "https://trilha-concursos.loganpenalva123.workers.dev";
+const PRICE_CENTS = 1500;
+const PRODUCT_DESCRIPTION = "Trilha — acesso vitalício";
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+  });
+}
+
+function cors(response, origin) {
+  const headers = new Headers(response.headers);
+  if (origin === APP_ORIGIN) {
+    headers.set("access-control-allow-origin", APP_ORIGIN);
+    headers.set("vary", "Origin");
+  }
+  headers.set("access-control-allow-methods", "GET, POST, OPTIONS");
+  headers.set("access-control-allow-headers", "authorization, content-type");
+  return new Response(response.body, { status: response.status, headers });
+}
+
+async function readJson(request) {
+  try { return await request.json(); } catch { return null; }
+}
+
+async function authenticate(request) {
+  const auth = request.headers.get("authorization") || "";
+  if (!auth.startsWith("Bearer ")) return null;
+  const response = await fetch(SUPABASE_URL + "/auth/v1/user", {
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, authorization: auth }
+  });
+  if (!response.ok) return null;
+  const user = await response.json();
+  return user?.id ? user : null;
+}
+
+async function db(env, path, options = {}) {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+    method: options.method || "GET",
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+      "content-type": "application/json",
+      prefer: options.prefer || "return=representation",
+      ...(options.headers || {})
+    },
+    body: options.body === undefined ? undefined : JSON.stringify(options.body)
+  });
+  const text = await response.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (!response.ok) throw new Error("Supabase database error: " + response.status + " " + text);
+  return data;
+}
+
+async function userAccess(env, userId) {
+  const [attemptRows, grants] = await Promise.all([
+    db(env, "attempts?select=id&user_id=eq." + encodeURIComponent(userId) + "&limit=1"),
+    db(env, "access_entitlements?select=active,source&user_id=eq." + encodeURIComponent(userId) + "&active=eq.true&limit=1")
+  ]);
+  const hasAccess = Array.isArray(grants) && grants.length > 0;
+  const hasUsedTrial = Array.isArray(attemptRows) && attemptRows.length > 0;
+  return { hasAccess, hasUsedTrial, canStartExam: hasAccess || !hasUsedTrial, trialAvailable: !hasUsedTrial, source: hasAccess ? grants[0].source : null };
+}
+
+async function verifyPayment(env, payload) {
+  const orderNsu = String(payload.order_nsu || "");
+  const transactionNsu = String(payload.transaction_nsu || "");
+  const slug = String(payload.invoice_slug || payload.slug || "");
+  if (!orderNsu || !transactionNsu || !slug) return { verified: false, reason: "missing_payment_reference" };
+
+  const orders = await db(env, "billing_orders?select=id,user_id,amount_cents,status&order_nsu=eq." + encodeURIComponent(orderNsu) + "&limit=1");
+  if (!Array.isArray(orders) || !orders.length) return { verified: false, reason: "order_not_found" };
+  const order = orders[0];
+  if (order.amount_cents !== PRICE_CENTS) return { verified: false, reason: "amount_mismatch" };
+  if (order.status === "paid") return { verified: true, alreadyPaid: true, userId: order.user_id };
+
+  const checkResponse = await fetch("https://api.checkout.infinitepay.io/payment_check", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": env.INFINITEPAY_API_KEY },
+    body: JSON.stringify({
+      handle: env.INFINITEPAY_HANDLE || "logaz",
+      order_nsu: orderNsu,
+      transaction_nsu: transactionNsu,
+      slug
+    })
+  });
+  const check = await checkResponse.json().catch(() => null);
+  if (!checkResponse.ok || !check?.success || check.paid !== true || Number(check.amount) !== PRICE_CENTS) {
+    return { verified: false, reason: "payment_not_confirmed" };
+  }
+
+  await db(env, "billing_orders?order_nsu=eq." + encodeURIComponent(orderNsu), {
+    method: "PATCH",
+    body: { status: "paid", transaction_nsu: transactionNsu, invoice_slug: slug, paid_at: new Date().toISOString() }
+  });
+  await db(env, "access_entitlements", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates,return=representation",
+    body: { user_id: order.user_id, active: true, source: "purchase", updated_at: new Date().toISOString() }
+  });
+  return { verified: true, alreadyPaid: false, userId: order.user_id };
+}
+
+async function handleApi(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+
+  if (path === "/api/health" && request.method === "GET") {
+    return json({ ok: true, service: "trilha-api" });
+  }
+
+  if (path === "/api/infinitepay-webhook" && request.method === "POST") {
+    const payload = await readJson(request);
+    if (!payload) return json({ error: "invalid_json" }, 400);
+    try {
+      const result = await verifyPayment(env, payload);
+      // InfinitePay webhooks are unsigned. Only payment_check can authorize access.
+      return json({ received: true, verified: result.verified });
+    } catch (error) {
+      return json({ error: "webhook_processing_failed" }, 500);
+    }
+  }
+
+  const user = await authenticate(request);
+  if (!user) return json({ error: "unauthorized" }, 401);
+
+  if (path === "/api/access" && request.method === "GET") {
+    try { return json(await userAccess(env, user.id)); }
+    catch { return json({ error: "access_lookup_failed" }, 500); }
+  }
+
+  if (path === "/api/create-checkout" && request.method === "POST") {
+    try {
+      const access = await userAccess(env, user.id);
+      if (!access.hasUsedTrial) return json({ error: "complete_free_exam_first", message: "Conclua sua primeira prova gratuita antes de comprar." }, 403);
+      if (access.hasAccess) return json({ error: "already_has_access" }, 409);
+
+      const orderNsu = "trilha_" + crypto.randomUUID().replace(/-/g, "");
+      await db(env, "billing_orders", {
+        method: "POST",
+        body: { user_id: user.id, order_nsu: orderNsu, amount_cents: PRICE_CENTS, status: "pending" }
+      });
+
+      const checkoutResponse = await fetch("https://api.checkout.infinitepay.io/links", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": env.INFINITEPAY_API_KEY },
+        body: JSON.stringify({
+          order_nsu: orderNsu,
+          redirect_url: APP_ORIGIN + "/?payment=return",
+          webhook: { url: APP_ORIGIN + "/api/infinitepay-webhook", events: ["paid"] },
+          items: [{ quantity: 1, price: PRICE_CENTS, description: PRODUCT_DESCRIPTION }],
+          options: { single_payment: true, valid_until: new Date(Date.now() + 30 * 86400000).toISOString() }
+        })
+      });
+      const checkout = await checkoutResponse.json().catch(() => null);
+      const checkoutUrl = checkout?.url || checkout?.checkout_url;
+      if (!checkoutResponse.ok || !checkoutUrl) {
+        await db(env, "billing_orders?order_nsu=eq." + encodeURIComponent(orderNsu), {
+          method: "PATCH", body: { status: "failed" }
+        });
+        return json({ error: "checkout_creation_failed" }, 502);
+      }
+      await db(env, "billing_orders?order_nsu=eq." + encodeURIComponent(orderNsu), {
+        method: "PATCH", body: { checkout_url: checkoutUrl }
+      });
+      return json({ url: checkoutUrl });
+    } catch (error) {
+      return json({ error: "checkout_creation_failed" }, 500);
+    }
+  }
+
+  if (path === "/api/confirm-return" && request.method === "POST") {
+    const payload = await readJson(request);
+    if (!payload) return json({ error: "invalid_json" }, 400);
+    try {
+      const result = await verifyPayment(env, payload);
+      if (!result.verified || result.userId !== user.id) return json({ paid: false }, 402);
+      return json({ paid: true, access: await userAccess(env, user.id) });
+    } catch {
+      return json({ error: "payment_confirmation_failed" }, 500);
+    }
+  }
+
+  if (path === "/api/attempts" && request.method === "POST") {
+    const payload = await readJson(request);
+    if (!payload || !payload.exam_id || !payload.exam_title || !Array.isArray(payload.answers) || payload.answers.length !== 60) {
+      return json({ error: "invalid_attempt" }, 400);
+    }
+    try {
+      const access = await userAccess(env, user.id);
+      if (!access.canStartExam) return json({ error: "payment_required" }, 403);
+      const correct = Number(payload.correct);
+      const total = 60;
+      const percent = Number(payload.percent);
+      const points = Number(payload.points);
+      if (!Number.isInteger(correct) || correct < 0 || correct > 60 || percent !== Math.round(correct / 60 * 100) || points !== correct * 10) {
+        return json({ error: "invalid_result" }, 400);
+      }
+      await db(env, "attempts", {
+        method: "POST",
+        body: {
+          user_id: user.id, exam_id: String(payload.exam_id).slice(0, 120),
+          exam_title: String(payload.exam_title).slice(0, 200),
+          level: payload.level === "Ensino Superior" ? "Ensino Superior" : "Ensino Médio",
+          answers: payload.answers.map(value => Number.isInteger(value) && value >= -1 && value <= 4 ? value : -1),
+          correct, total, percent, points
+        }
+      });
+      return json({ saved: true, access: await userAccess(env, user.id) }, 201);
+    } catch {
+      return json({ error: "attempt_save_failed" }, 500);
+    }
+  }
+
+  return json({ error: "not_found" }, 404);
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("origin");
+    if (request.method === "OPTIONS") {
+      return cors(new Response(null, { status: 204 }), origin);
+    }
+    if (new URL(request.url).pathname.startsWith("/api/")) {
+      return cors(await handleApi(request, env), origin);
+    }
+    return env.ASSETS.fetch(request);
+  }
+};
