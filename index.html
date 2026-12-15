@@ -199,7 +199,7 @@ h1,h2,h3,.brand{font-family:'Sora',sans-serif;letter-spacing:-.4px;color:var(--n
 .trilha-dialog-backdrop{position:fixed;inset:0;background:rgba(6,16,31,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9999;animation:tdFade .18s ease}
 .trilha-dialog{background:#fff;border-radius:22px;max-width:400px;width:100%;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(6,16,31,.35);animation:tdUp .22s ease;font-family:Sora,sans-serif}
 .trilha-dialog .td-brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;color:#0a1a38;letter-spacing:-.5px;margin-bottom:14px}
-.trilha-dialog .td-brand .brand-mark{width:32px;height:32px}
+.trilha-dialog .td-brand .brand-mark{width:34px;height:34px;flex:0 0 34px;display:inline-flex}.trilha-dialog .td-brand .brand-mark svg{width:34px;height:34px;display:block}
 .trilha-dialog .td-brand .brand-dot{color:#f5a623}
 .trilha-dialog h3{margin:0 0 8px;font-size:18px;color:#0a1a38;letter-spacing:-.3px}
 .trilha-dialog p{margin:0;color:#44546e;font-size:14.5px;line-height:1.55;white-space:pre-line}
@@ -211,7 +211,7 @@ h1,h2,h3,.brand{font-family:'Sora',sans-serif;letter-spacing:-.4px;color:var(--n
 @keyframes tdFade{from{opacity:0}to{opacity:1}}
 @keyframes tdUp{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 </style>
-</head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
+<link rel="preload" as="script" href="/questions-1.js"><link rel="preload" as="script" href="/questions-2.js"><link rel="preload" as="script" href="/questions-3.js"><link rel="preload" as="script" href="/questions-4.js"><link rel="preload" as="script" href="/questions-5.js"><link rel="preload" as="script" href="/questions-6.js"><link rel="preload" as="script" href="/questions-7.js"></head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
 
 const SUPABASE_URL='https://prvsutyicrawtzqjsega.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_hlHASxlkWPw08Jp-1taL9A_hQUoM5Um';
