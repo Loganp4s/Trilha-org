@@ -110,7 +110,7 @@ async function handleApi(request, env) {
 
   if (path === "/api/health" && request.method === "GET") {
     const key = String(env.SUPABASE_SERVICE_ROLE_KEY || "");
-    return json({ ok: true, service: "trilha-api", supabaseKeyConfigured: Boolean(key), supabaseKeyType: key.startsWith("sb_secret_") ? "secret" : key.startsWith("eyJ") ? "legacy_jwt" : key ? "other" : "missing", supabaseKeyLength: key.length });
+    return json({ ok: true, service: "trilha-api", supabaseKeyConfigured: Boolean(key), supabaseKeyType: key.startsWith("sb_secret_") ? "secret" : key.startsWith("eyJ") ? "legacy_jwt" : key ? "other" : "missing", supabaseKeyLength: key.length, availableBindings: Object.keys(env).filter(name => /SUPABASE|SECRET|KEY/i.test(name)) });
   }
 
   if (path === "/api/infinitepay-webhook" && request.method === "POST") {
