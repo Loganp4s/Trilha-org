@@ -42,7 +42,6 @@ async function db(env, path, options = {}) {
     method: options.method || "GET",
     headers: {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
       "content-type": "application/json",
       prefer: options.prefer || "return=representation",
       ...(options.headers || {})
