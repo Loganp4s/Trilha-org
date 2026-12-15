@@ -500,6 +500,32 @@ body.dark .home-head p{color:#8fb3e8}
 .auth-free,.auth-note,.free-note{flex-wrap:wrap}
 @media(max-width:560px){.auth-card{padding:26px 20px!important}}
 </style>
+
+<style>
+/* Organizacao final: cards slim + secoes dobraveis */
+.goal-card,.review-card,.resume-card{padding:16px 18px!important;margin-bottom:12px!important}
+.goal-card h3,.review-card h3,.goal-card h2,.review-card h2{font-size:18px!important;margin:4px 0!important}
+.goal-card p,.review-card p{font-size:13.5px!important;line-height:1.5}
+.goal-card .goal-ico,.goal-card>span:first-child{font-size:30px!important}
+.stats-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.stat-card{display:flex!important;align-items:center;gap:12px;text-align:left!important;padding:14px!important;overflow:hidden;min-width:0}
+.stat-card .stat-icon{margin:0!important;flex:none}
+.stat-card b{font-size:22px!important}
+.stat-card span{font-size:10px!important;letter-spacing:1px}
+.fold{background:#fffdf8;border:1px solid #e7dfca;border-radius:20px;margin:12px 0;overflow:hidden;box-shadow:0 8px 22px rgba(60,50,20,.06)}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:18px 20px;font:800 17px Sora,sans-serif;color:#14213a}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary .fold-ico{font-size:24px}
+.fold>summary small{display:block;font:600 12.5px Sora,sans-serif;color:#5b6b84;margin-top:2px}
+.fold>summary .fold-arrow{margin-left:auto;font-size:20px;color:#0b7d5f;transition:transform .25s}
+.fold[open]>summary .fold-arrow{transform:rotate(90deg)}
+.fold .fold-body{padding:0 16px 18px}
+.fold .section-sub{display:none}
+body.dark .fold{background:#0f2242;border-color:#1e3c63}
+body.dark .fold>summary{color:#f2f7ff}
+body.dark .fold>summary small{color:#8fb3e8}
+.cargo-tag{border-radius:14px!important;display:block;line-height:1.6}
+</style>
 </head><body><div id="trilha-loader"><div class="tl-logo" id="tlLogo"></div><div class="tl-word">trilha<span>.</span></div>
 <div class="tl-ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle class="tl-track" cx="66" cy="66" r="58" fill="none" stroke-width="9"/><circle class="tl-bar" id="tlBar" cx="66" cy="66" r="58" fill="none" stroke-width="9" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div class="tl-pct" id="tlPct">0%</div></div>
 <div class="tl-phrase" id="tlPhrase">Abrindo sua trilha…</div></div><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
@@ -678,18 +704,18 @@ function examsView(){
  return `${resumeCard()}${reviewCard()}${accessBanner()}
  <div class="intro-row"><div><span class="eyebrow">BIBLIOTECA DE QUESTÕES</span><h2>Qual será seu próximo desafio?</h2><p class="muted">Faça um simulado completo, treine uma área ou foque numa matéria específica.</p></div><div class="question-total">▤ <b>${questionBank.length}</b><span>questões disponíveis</span></div></div>
  <div class="level-tabs"><button class="${level==='Ensino Médio'?'selected':''}" data-level="Ensino Médio">🎓 Ensino Médio <span>${questionBank.filter(q=>q.level==='Ensino Médio').length}</span></button><button class="${level==='Ensino Superior'?'selected':''}" data-level="Ensino Superior">🏅 Ensino Superior <span>${questionBank.filter(q=>q.level==='Ensino Superior').length}</span></button></div>
- <div class="section-sub"><span class="eyebrow">TREINO FOCADO</span><h2>Simulados por área</h2><p>Questões só das matérias da área escolhida, no nível selecionado.</p></div>
+ <details class="fold" open><summary><span class="fold-ico">🎯</span><span>Simulados por área<small>Exatas, humanas, leis e raciocínio</small></span><span class="fold-arrow">›</span></summary><div class="fold-body">
  <div class="size-picker"><span>Quantidade de questões:</span>${[10,20,30].map(n=>`<button class="${practiceSize===n?'selected':''}" data-size="${n}">${n}</button>`).join('')}</div>
  <div class="category-grid">${CATEGORIES.map(c=>{const count=pool.filter(q=>c.subjects.includes(q.subject)).length;return `<button class="category-card" data-category="${c.id}"><span class="category-icon">${c.icon}</span><h3>${c.label}</h3><p>${c.desc}</p><b>Treinar ${Math.min(practiceSize,count)} questões · ${count} no banco →</b></button>`}).join('')}</div>
- <div class="section-sub"><span class="eyebrow">MATÉRIA ESPECÍFICA</span><h2>Treinar uma matéria</h2><p>Escolha a matéria e gere um treino focado (até ${practiceSize} questões).</p></div>
+ </div></details><details class="fold"><summary><span class="fold-ico">📖</span><span>Treinar uma matéria<small>Escolha a matéria e foque nela</small></span><span class="fold-arrow">›</span></summary><div class="fold-body">
  <div class="subject-chips">${subjects.map(s=>`<button class="subject-chip" data-subject="${esc(s)}">${esc(s)}<span>${pool.filter(q=>q.subject===s).length} questões</span></button>`).join('')}</div>
  <div class="mode-picker"><span class="muted" style="font-size:12px;font-weight:800">MODO:</span><button data-mode="livre" class="${timedMode?'':'selected'}">Sem tempo</button><button data-mode="banca" class="${timedMode?'selected':''}">⏱ Cronometrado (3 min/questão)</button></div>
- <div class="section-sub"><span class="eyebrow">TRILHAS POR CARGO</span><h2>Estude para o seu cargo</h2><p>Treinos com a base comum e as matérias específicas de cada cargo, já incluídas no banco de questões.</p></div>
+ </div></details><details class="fold"><summary><span class="fold-ico">💼</span><span>Trilhas por cargo<small>Base comum + matérias específicas do cargo</small></span><span class="fold-arrow">›</span></summary><div class="fold-body">
  <div class="cargo-grid">${CARGOS.map(c=>`<button class="cargo-card" data-cargo="${c.id}"><span class="category-icon">${c.icon}</span><h3>${c.label}</h3><p>${c.desc}</p><span class="cargo-tag">INCLUI ESPECÍFICAS: ${c.specific.join(' · ').toUpperCase()}</span><p style="margin-top:10px"><b>Treinar base + específicas (${practiceSize} questões) →</b></p></button>`).join('')}</div>
- <div class="section-sub"><span class="eyebrow">SIMULADO COMPLETO</span><h2>Provas de 60 questões</h2><p>Como na prova de verdade: todas as matérias misturadas.</p></div>
+ </div></details><details class="fold"><summary><span class="fold-ico">📝</span><span>Simulado completo · 60 questões<small>Como na prova de verdade</small></span><span class="fold-arrow">›</span></summary><div class="fold-body">
  <div class="exam-grid">${exams.filter(e=>e.level===level).map((e,i)=>examCard(e,i)).join('')}
  <div class="exam-card random-exam-card"><div class="exam-card-top"><span class="exam-number">↻</span><span class="completed-tag">SORTEIO</span></div><span class="eyebrow">BANCO COMPLETO · ${pool.length} QUESTÕES</span><h3>Nova prova aleatória</h3><p>Monte uma prova inédita com 60 questões sorteadas, sem repetir questões dentro do mesmo simulado.</p><div class="exam-facts"><span>▤ 60 questões</span><span>◷ Sem tempo limite</span></div><button class="btn primary full" data-random-start>↻ Gerar nova prova</button></div></div>
- <div class="content-note">ⓘ <span>O banco atual contém questões autorais elaboradas com base em conteúdos recorrentes de concursos. Elas não são reproduções de provas oficiais nem recebem atribuição fictícia de banca. Questões oficiais só serão identificadas com banca, ano, concurso, número e fonte verificável.</span></div>`;
+ <div class="content-note">ⓘ <span>O banco atual contém questões autorais elaboradas com base em conteúdos recorrentes de concursos. Elas não são reproduções de provas oficiais nem recebem atribuição fictícia de banca. Questões oficiais só serão identificadas com banca, ano, concurso, número e fonte verificável.</span></div></div></details>`;
 }
 function quizView(){
  const total=exam.questions.length;
