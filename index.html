@@ -54,8 +54,8 @@
 .auth-divider:before,.auth-divider:after{content:'';flex:1;height:1px;background:#e6ebf5}
 /* Identidade Trilha: caminho que sobe até a bandeira (navy, verde-trilha, âmbar) */
 :root{--navy:#12264a;--navy2:#1d3a6b;--trilha:#0e9f7a;--trilha2:#0b7d5f;--ambar:#f5a623;--ink:#18243a}
-.brand-mark{background:transparent!important;width:38px;height:38px;display:grid;place-items:center}
-.brand-mark svg{width:38px;height:38px;display:block}
+.brand-mark{background:transparent!important;width:44px;height:44px;display:grid;place-items:center}
+.brand-mark svg{width:44px;height:44px;display:block;filter:drop-shadow(0 6px 14px #0a1a3840)}
 .brand{letter-spacing:-.5px}
 .welcome-card{background:linear-gradient(118deg,#0d1f3f 0%,#173763 55%,#0b6e57 130%)!important;position:relative;overflow:hidden}
 .welcome-card:after{content:'';position:absolute;right:-40px;bottom:-70px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,#f5a62333,transparent 65%)}
@@ -133,6 +133,34 @@ const SUPABASE_ANON_KEY='sb_publishable_hlHASxlkWPw08Jp-1taL9A_hQUoM5Um';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let user=null, attempts=[], leaderboard=[], accessState=null, screen='home', level='Ensino Médio', exam=null, answers=[], current=0, last=null, practiceSize=20,timedMode=false,adminStats=null,showAuth=false, profileMsg='', draftAvatar=undefined, navDepth=0, quizTimer=null, quizStartedAt=null;
+const LOGO=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Trilha">
+<defs>
+<linearGradient id="tbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1a38"/><stop offset=".55" stop-color="#14315e"/><stop offset="1" stop-color="#0a6b54"/></linearGradient>
+<linearGradient id="ttrail" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7ef0c9"/><stop offset="1" stop-color="#2dd4a7"/></linearGradient>
+<linearGradient id="tflag" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+<linearGradient id="tbook" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+</defs>
+<rect width="96" height="96" rx="24" fill="url(#tbg)"/>
+<circle cx="82" cy="10" r="26" fill="#2dd4a7" opacity=".10"/>
+<circle cx="82" cy="10" r="17" fill="none" stroke="#7ef0c9" stroke-width="1.4" opacity=".35"/>
+<circle cx="82" cy="10" r="9" fill="none" stroke="#7ef0c9" stroke-width="1.2" opacity=".3"/>
+<circle cx="16" cy="18" r="1.8" fill="#fff" opacity=".8"/>
+<circle cx="30" cy="11" r="1.3" fill="#fff" opacity=".55"/>
+<circle cx="47" cy="17" r="1.5" fill="#ffd98a" opacity=".9"/>
+<path d="M0 78 L26 50 L44 68 L62 42 L96 74 L96 96 L0 96 Z" fill="#0d2447" opacity=".55"/>
+<path d="M0 86 L34 60 L56 78 L78 58 L96 72 L96 96 L0 96 Z" fill="#081630" opacity=".65"/>
+<path d="M18 80 C34 80 30 64 46 62 C60 60 58 46 70 40" fill="none" stroke="url(#ttrail)" stroke-width="5.2" stroke-linecap="round" stroke-dasharray="0.1 9.5"/>
+<circle cx="18" cy="80" r="5" fill="#fff"/>
+<circle cx="18" cy="80" r="2.2" fill="#0a6b54"/>
+<circle cx="46" cy="62" r="3.6" fill="#0a1a38" stroke="#7ef0c9" stroke-width="2.4"/>
+<path d="M70 22 V44" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<path d="M70 22 L88 28.5 L70 35 Z" fill="url(#tflag)"/>
+<path d="M70 22 L88 28.5 L70 35 Z" fill="none" stroke="#fff" stroke-width="1" opacity=".35"/>
+<path d="M12 90 C21 85.5 30 85.5 38 90 C46 85.5 55 85.5 64 90 L64 79 C55 74.5 46 74.5 38 79 C30 74.5 21 74.5 12 79 Z" fill="#f5a623"/>
+<path d="M14 88 C22 84 30 84 38 88 C46 84 54 84 62 88 L62 78 C54 74 46 74 38 78 C30 74 22 74 14 78 Z" fill="url(#tbook)"/>
+<path d="M38 78 V88" stroke="#93c5fd" stroke-width="2"/>
+<path d="M19 80.5 C24 78.5 29 78.5 34 80.5 M42 80.5 C47 78.5 52 78.5 57 80.5" fill="none" stroke="#b6cdf0" stroke-width="1.8" stroke-linecap="round"/>
+</svg>`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const avatarHtml=(name,avatar,cls='avatar')=>`<span class="${cls}">${avatar?`<img src="${esc(avatar)}" alt="Foto de ${esc(name||'participante')}">`:esc((name||'P')[0].toUpperCase())}</span>`;
 const CATEGORIES=[
@@ -170,7 +198,7 @@ async function syncUser(sessionUser){
 
 let recoveryMode=false;
 function recoveryView(){
- $('#app').innerHTML=`<div class="auth-page"><div class="auth-aside"><div class="brand light"><span class="brand-mark">${document.querySelector('.brand-mark')?.innerHTML||''}</span><span>trilha<span class="brand-dot">.</span></span></div><div class="auth-message"><span class="eyebrow">RECUPERAÇÃO DE SENHA</span><h1>Quase lá.<br><em>Crie uma nova senha.</em></h1><p>Escolha uma senha nova para voltar a acessar sua conta.</p></div></div>
+ $('#app').innerHTML=`<div class="auth-page"><div class="auth-aside"><div class="brand light"><span class="brand-mark">${LOGO}</span><span>trilha<span class="brand-dot">.</span></span></div><div class="auth-message"><span class="eyebrow">RECUPERAÇÃO DE SENHA</span><h1>Quase lá.<br><em>Crie uma nova senha.</em></h1><p>Escolha uma senha nova para voltar a acessar sua conta.</p></div></div>
  <div class="auth-main"><form class="auth-card" id="recoveryForm"><span class="eyebrow">NOVA SENHA</span><h2>Defina sua nova senha</h2><p class="muted">Use pelo menos 6 caracteres.</p>
  <label>Nova senha<input id="newPassword" type="password" placeholder="Sua nova senha" required minlength="6"></label>
  <label>Repita a nova senha<input id="newPassword2" type="password" placeholder="Repita a senha" required minlength="6"></label>
@@ -232,7 +260,7 @@ function goBack(){
 function landing(){
  const cargos=CARGOS.map(c=>`<div class="landing-card"><span class="category-icon">${c.icon}</span><h3>${c.label}</h3><p>${c.desc} Inclui ${c.specific.join(' e ')}.</p></div>`).join('');
  $('#app').innerHTML=`<div class="landing">
-  <div class="landing-top"><div class="brand"><span class="brand-mark">${document.querySelector('.brand-mark')?.innerHTML||''}</span><span>trilha<span class="brand-dot">.</span></span></div><button class="btn outline" id="landingLogin">Já tenho conta · Entrar</button></div>
+  <div class="landing-top"><div class="brand"><span class="brand-mark">${LOGO}</span><span>trilha<span class="brand-dot">.</span></span></div><button class="btn outline" id="landingLogin">Já tenho conta · Entrar</button></div>
   <section class="landing-hero"><span class="eyebrow">PREPARAÇÃO PARA CONCURSOS MUNICIPAIS E ESTADUAIS</span>
    <h1>Estude pelo caminho certo,<br><em>um simulado de cada vez.</em></h1>
    <p>Mais de 6.400 questões autorais no estilo das bancas, trilhas por cargo, revisão inteligente dos seus erros e ranking pra você medir sua evolução.</p>
@@ -268,7 +296,7 @@ function landing(){
  $('#landingLogin').onclick=go;$('#landingStart').onclick=go;$('#landingStart2').onclick=go;
 }
 
-function auth(){let mode='login';$('#app').innerHTML=`<div class="auth-page"><div class="auth-aside"><div class="brand light"><span class="brand-mark"><svg viewBox="0 0 48 48" role="img" aria-label="Trilha"><rect width="48" height="48" rx="13" fill="#12264a"/><path d="M10 38 C18 38 15 28 23 27 C31 26 29 17 36 15" fill="none" stroke="#35c79b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 7"/><circle cx="10" cy="38" r="3.4" fill="#fff"/><path d="M36 8 v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M36 8 l8 3.4 -8 3.4 z" fill="#f5a623"/></svg></span><span>trilha<span class="brand-dot">.</span></span></div><div class="auth-message"><span class="eyebrow">SUA JORNADA COMEÇA AQUI</span><h1>Um passo de cada vez.<br><em>Até a aprovação.</em></h1><p>Treine com simulados, entenda seus resultados e acompanhe sua evolução na preparação para concursos.</p><div class="auth-points"><span>✓ Questões comentadas</span><span>✓ Evolução acompanhada</span><span>✓ No seu ritmo</span></div></div><div class="auth-foot">PLATAFORMA DE PREPARAÇÃO PARA CONCURSOS</div></div><div class="auth-main"><form class="auth-card" id="authForm"><div class="mobile-brand brand"><span class="brand-mark"><svg viewBox="0 0 48 48" role="img" aria-label="Trilha"><rect width="48" height="48" rx="13" fill="#12264a"/><path d="M10 38 C18 38 15 28 23 27 C31 26 29 17 36 15" fill="none" stroke="#35c79b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 7"/><circle cx="10" cy="38" r="3.4" fill="#fff"/><path d="M36 8 v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M36 8 l8 3.4 -8 3.4 z" fill="#f5a623"/></svg></span><span>trilha<span class="brand-dot">.</span></span></div><span class="eyebrow">BEM-VINDO À TRILHA</span><h2 id="authTitle">Acesse sua conta</h2><p class="muted" id="authDesc">Continue de onde você parou.</p><label id="nameWrap" style="display:none">Nome completo<input id="name" placeholder="Como podemos te chamar?"></label><label>E-mail<input id="email" type="email" placeholder="voce@email.com" required></label><label>Senha<input id="password" type="password" placeholder="Sua senha" required></label><div style="text-align:right;margin-top:-4px"><button type="button" class="forgot-link" id="forgotPassword">Esqueci minha senha</button></div><div id="authError"></div><button class="btn primary full" id="authSubmit">Entrar na plataforma →</button><div class="auth-divider">OU</div><button type="button" class="google-btn" id="googleLogin"><span class="google-g">G</span> Continuar com Google</button><p class="switch-auth"><span id="switchText">Ainda não tem uma conta?</span> <button type="button" id="switchMode">Cadastre-se</button></p><div class="demo-note">🎁 <b>Primeiro simulado grátis.</b> Depois, acesso vitalício a tudo por R$ 15 (pagamento único). Seus resultados ficam salvos na sua conta, em qualquer dispositivo. <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></div></form></div></div>`;
+function auth(){let mode='login';$('#app').innerHTML=`<div class="auth-page"><div class="auth-aside"><div class="brand light"><span class="brand-mark">${LOGO}</span><span>trilha<span class="brand-dot">.</span></span></div><div class="auth-message"><span class="eyebrow">SUA JORNADA COMEÇA AQUI</span><h1>Um passo de cada vez.<br><em>Até a aprovação.</em></h1><p>Treine com simulados, entenda seus resultados e acompanhe sua evolução na preparação para concursos.</p><div class="auth-points"><span>✓ Questões comentadas</span><span>✓ Evolução acompanhada</span><span>✓ No seu ritmo</span></div></div><div class="auth-foot">PLATAFORMA DE PREPARAÇÃO PARA CONCURSOS</div></div><div class="auth-main"><form class="auth-card" id="authForm"><div class="mobile-brand brand"><span class="brand-mark">${LOGO}</span><span>trilha<span class="brand-dot">.</span></span></div><span class="eyebrow">BEM-VINDO À TRILHA</span><h2 id="authTitle">Acesse sua conta</h2><p class="muted" id="authDesc">Continue de onde você parou.</p><label id="nameWrap" style="display:none">Nome completo<input id="name" placeholder="Como podemos te chamar?"></label><label>E-mail<input id="email" type="email" placeholder="voce@email.com" required></label><label>Senha<input id="password" type="password" placeholder="Sua senha" required></label><div style="text-align:right;margin-top:-4px"><button type="button" class="forgot-link" id="forgotPassword">Esqueci minha senha</button></div><div id="authError"></div><button class="btn primary full" id="authSubmit">Entrar na plataforma →</button><div class="auth-divider">OU</div><button type="button" class="google-btn" id="googleLogin"><span class="google-g">G</span> Continuar com Google</button><p class="switch-auth"><span id="switchText">Ainda não tem uma conta?</span> <button type="button" id="switchMode">Cadastre-se</button></p><div class="demo-note">🎁 <b>Primeiro simulado grátis.</b> Depois, acesso vitalício a tudo por R$ 15 (pagamento único). Seus resultados ficam salvos na sua conta, em qualquer dispositivo. <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></div></form></div></div>`;
 $('#switchMode').onclick=()=>{mode=mode==='login'?'register':'login';$('#nameWrap').style.display=mode==='register'?'grid':'none';$('#authTitle').textContent=mode==='register'?'Crie sua conta':'Acesse sua conta';$('#authDesc').textContent=mode==='register'?'Comece hoje a construir sua preparação.':'Continue de onde você parou.';$('#authSubmit').textContent=mode==='register'?'Criar minha conta':'Entrar na plataforma';$('#switchText').textContent=mode==='register'?'Já possui uma conta?':'Ainda não tem uma conta?';$('#switchMode').textContent=mode==='register'?'Fazer login':'Cadastre-se'};
 $('#googleLogin').onclick=async()=>{$('#googleLogin').disabled=true;const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}});if(error){$('#authError').innerHTML='<div class="error-msg"></div>';$('#authError .error-msg').textContent='Não foi possível entrar com Google: '+error.message;$('#googleLogin').disabled=false;}};
 $('#forgotPassword').onclick=async()=>{
@@ -281,7 +309,7 @@ $('#forgotPassword').onclick=async()=>{
  if(error)$('#authError .error-msg').textContent='Não foi possível enviar: '+error.message;
 };
 $('#authForm').onsubmit=async e=>{e.preventDefault();let mail=$('#email').value.trim().toLowerCase(),pass=$('#password').value,n=$('#name').value.trim();$('#authSubmit').disabled=true;$('#authError').textContent='';try{if(mode==='register'){if(!n)throw new Error('Informe seu nome.');const {data,error}=await sb.auth.signUp({email:mail,password:pass,options:{data:{full_name:n}}});if(error)throw error;if(!data.session){$('#authError').innerHTML='<div class="success-msg">Cadastro iniciado! Confirme seu e-mail pelo link enviado para entrar na plataforma.</div>';return}await syncUser(data.user);render()}else{const {data,error}=await sb.auth.signInWithPassword({email:mail,password:pass});if(error)throw error;await syncUser(data.user);render()}}catch(err){$('#authError').innerHTML='<div class="error-msg"></div>';$('#authError .error-msg').textContent=err.message||'Não foi possível autenticar.'}finally{$('#authSubmit')&&($('#authSubmit').disabled=false)}};}
-function nav(){return `<aside class="sidebar"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 48 48" role="img" aria-label="Trilha"><rect width="48" height="48" rx="13" fill="#12264a"/><path d="M10 38 C18 38 15 28 23 27 C31 26 29 17 36 15" fill="none" stroke="#35c79b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 7"/><circle cx="10" cy="38" r="3.4" fill="#fff"/><path d="M36 8 v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M36 8 l8 3.4 -8 3.4 z" fill="#f5a623"/></svg></span><span>trilha<span class="brand-dot">.</span></span></div><div class="side-caption">MENU PRINCIPAL</div><nav>${[['home','⌂','Início'],['exams','▤','Simulados'],['history','◷','Meu desempenho'],['ranking','♛','Ranking'],['profile','◉','Perfil'],...(user.email===OWNER_EMAIL?[['admin','⚙','Painel do dono']]:[])].map(([id,ic,l])=>`<button class="nav-item ${screen===id?'active':''}" data-go="${id}"><span>${ic}</span>${l}</button>`).join('')}</nav><div class="side-bottom"><div class="side-tip">✧<strong>Consistência vence pressa.</strong><p>Pequenos avanços também são avanços.</p></div><button class="user-mini" data-go="profile">${avatarHtml(user.name,user.avatar)}<span><b>${esc(user.name)}</b><small>${user.showInRanking?'Aparecendo no ranking':'Fora do ranking'}</small></span>›</button></div></aside>`}
+function nav(){return `<aside class="sidebar"><div class="brand"><span class="brand-mark">${LOGO}</span><span>trilha<span class="brand-dot">.</span></span></div><div class="side-caption">MENU PRINCIPAL</div><nav>${[['home','⌂','Início'],['exams','▤','Simulados'],['history','◷','Meu desempenho'],['ranking','♛','Ranking'],['profile','◉','Perfil'],...(user.email===OWNER_EMAIL?[['admin','⚙','Painel do dono']]:[])].map(([id,ic,l])=>`<button class="nav-item ${screen===id?'active':''}" data-go="${id}"><span>${ic}</span>${l}</button>`).join('')}</nav><div class="side-bottom"><div class="side-tip">✧<strong>Consistência vence pressa.</strong><p>Pequenos avanços também são avanços.</p></div><button class="user-mini" data-go="profile">${avatarHtml(user.name,user.avatar)}<span><b>${esc(user.name)}</b><small>${user.showInRanking?'Aparecendo no ranking':'Fora do ranking'}</small></span>›</button></div></aside>`}
 function bottomNav(){return `<nav class="bottom-nav" aria-label="Navegação principal">${[['home','⌂','Início'],['exams','▤','Simulados'],['history','◷','Desempenho'],['ranking','♛','Ranking'],['profile','◉','Perfil']].map(([id,ic,l])=>`<button class="${screen===id?'active':''}" data-go="${id}"><span>${ic}</span>${l}</button>`).join('')}</nav>`}
 function stat(icon,label,value,detail){return `<div class="stat-card"><div class="stat-icon">${icon}</div><div><span>${label}</span><strong>${value}</strong><small>${detail}</small></div></div>`}
 function cardLevel(l,desc,icon){return `<button class="level-card" data-level="${l}"><span class="level-symbol">${icon}</span><span class="level-tag">MÓDULO DE ESTUDO</span><h3>${l}</h3><p>${desc}</p><div class="level-bottom"><span>3 simulados · 60 questões cada</span><span class="circle-arrow">→</span></div></button>`}
@@ -479,22 +507,56 @@ async function loadAdmin(){
 async function shareResult(){
  const c=document.createElement('canvas');c.width=1080;c.height=1080;
  const x=c.getContext('2d');
- const g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#0d1f3f');g.addColorStop(.6,'#173763');g.addColorStop(1,'#0b6e57');
+ const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r);};
+ // fundo
+ const g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#0a1a38');g.addColorStop(.55,'#14315e');g.addColorStop(1,'#0a6b54');
  x.fillStyle=g;x.fillRect(0,0,1080,1080);
- x.strokeStyle='#35c79b';x.lineWidth=16;x.lineCap='round';x.setLineDash([0.1,34]);
- x.beginPath();x.moveTo(120,880);x.bezierCurveTo(380,880,340,640,540,620);x.bezierCurveTo(740,600,700,420,860,380);x.stroke();
- x.setLineDash([]);x.fillStyle='#fff';x.beginPath();x.arc(120,880,26,0,7);x.fill();
- x.strokeStyle='#fff';x.lineWidth=14;x.beginPath();x.moveTo(860,300);x.lineTo(860,420);x.stroke();
- x.fillStyle='#f5a623';x.beginPath();x.moveTo(860,300);x.lineTo(980,338);x.lineTo(860,376);x.closePath();x.fill();
- x.fillStyle='#fff';x.textAlign='center';
- x.font='800 64px Manrope, sans-serif';x.fillText('trilha.',540,150);
- x.font='600 40px Manrope, sans-serif';x.fillStyle='#c6d4ee';
- x.fillText(last.examTitle.slice(0,44),540,250);
- x.fillStyle='#fff';x.font='800 230px Manrope, sans-serif';x.fillText(last.percent+'%',540,540);
- x.font='600 44px Manrope, sans-serif';x.fillStyle='#ffd98a';
- x.fillText(last.correct+' de '+last.total+' questões certas',540,640);
- x.fillStyle='#c6d4ee';x.font='600 38px Manrope, sans-serif';
- x.fillText('Preparação para concursos · primeiro simulado grátis',540,985);
+ x.fillStyle='rgba(45,212,167,.10)';x.beginPath();x.arc(980,60,300,0,7);x.fill();
+ x.strokeStyle='rgba(126,240,201,.25)';x.lineWidth=2;
+ x.beginPath();x.arc(980,60,210,0,7);x.stroke();
+ x.beginPath();x.arc(980,60,130,0,7);x.stroke();
+ x.fillStyle='rgba(59,130,246,.12)';x.beginPath();x.arc(60,1020,240,0,7);x.fill();
+ x.fillStyle='rgba(8,22,48,.5)';x.beginPath();
+ x.moveTo(0,930);x.lineTo(260,760);x.lineTo(470,880);x.lineTo(700,720);x.lineTo(1080,900);x.lineTo(1080,1080);x.lineTo(0,1080);x.closePath();x.fill();
+ // logo (desenho vetorial da marca)
+ const logoImg=new Image();
+ await new Promise(res=>{logoImg.onload=res;logoImg.onerror=res;logoImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(LOGO);});
+ x.drawImage(logoImg,70,64,104,104);
+ x.textAlign='left';x.fillStyle='#fff';x.font='800 62px Manrope, sans-serif';
+ x.fillText('trilha',196,140);
+ const wTrilha=x.measureText('trilha').width;
+ x.fillStyle='#f5a623';x.fillText('.',196+wTrilha,140);
+ x.textAlign='right';x.fillStyle='#c6d4ee';x.font='700 30px Manrope, sans-serif';
+ x.fillText('MEU RESULTADO',1010,140);
+ // cartão
+ x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=40;x.shadowOffsetY=18;
+ x.fillStyle='rgba(255,255,255,.98)';rr(90,230,900,560,44);x.fill();
+ x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+ x.textAlign='center';x.fillStyle='#64748b';x.font='700 34px Manrope, sans-serif';
+ const title=last.examTitle.length>42?last.examTitle.slice(0,42)+'…':last.examTitle;
+ x.fillText(title,540,322);
+ // anel de progresso
+ x.lineWidth=34;x.strokeStyle='#e9edf4';x.beginPath();x.arc(540,520,128,0,7);x.stroke();
+ const rg=x.createLinearGradient(412,392,668,648);rg.addColorStop(0,'#7ef0c9');rg.addColorStop(1,'#2dd4a7');
+ x.strokeStyle=rg;x.lineCap='round';x.beginPath();
+ x.arc(540,520,128,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(last.percent,2)/100);x.stroke();
+ x.fillStyle='#12264a';x.font='800 104px Manrope, sans-serif';x.fillText(last.percent+'%',540,552);
+ x.fillStyle='#64748b';x.font='700 30px Manrope, sans-serif';x.fillText('de aproveitamento',540,606);
+ // chips
+ const erros=last.total-last.correct;
+ const chips=[['✓ '+last.correct+' acertos','#ecfdf5','#0b7d5f'],['✗ '+erros+' erros','#fff7ed','#c2410c'],['★ '+last.points+' pontos','#eff6ff','#1d4ed8']];
+ chips.forEach(([label,bg,fg],i)=>{
+  const cx=150+i*270;x.fillStyle=bg;rr(cx,684,240,74,20);x.fill();
+  x.fillStyle=fg;x.font='800 32px Manrope, sans-serif';x.fillText(label,cx+120,732);
+ });
+ x.fillStyle='#fff';x.font='700 36px Manrope, sans-serif';
+ x.fillText('Cada simulado, um passo mais perto da aprovação. 🚩',540,862);
+ const cg=x.createLinearGradient(240,0,840,0);cg.addColorStop(0,'#ffb02e');cg.addColorStop(1,'#f97316');
+ x.fillStyle=cg;rr(240,902,600,86,43);x.fill();
+ x.fillStyle='#fff';x.font='800 36px Manrope, sans-serif';
+ x.fillText('🎁 Primeiro simulado grátis',540,958);
+ x.fillStyle='#c6d4ee';x.font='600 27px Manrope, sans-serif';
+ x.fillText(location.host,540,1042);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
  const file=new File([blob],'meu-resultado-trilha.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){
