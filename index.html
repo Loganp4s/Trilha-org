@@ -457,6 +457,8 @@ function profileView(){
   <div class="profile-line"><span>Melhor aproveitamento</span><b>${mine().length?Math.max(...mine().map(a=>a.percent)):0}%</b></div>
   <div class="profile-line"><span>Pontos acumulados</span><b>${mine().reduce((s,a)=>s+a.points,0)}</b></div>
   <div class="profile-line"><span>Status no ranking</span><b>${user.showInRanking?'Visível':'Oculto'}</b></div>
+  <button class="btn outline full" id="resetAttempts" style="margin-top:16px;color:#c0392b;border-color:#e8b4ae">↺ Resetar minhas provas e pontos</button>
+  <p class="muted" style="font-size:12px;margin-top:8px">Apaga seu histórico de provas, pontos e posição no ranking. Seu acesso continua o mesmo. Não tem volta.</p>
   <div class="privacy-note">ⓘ Sua conta é protegida pelo Supabase. Sua foto só aparece no ranking se você deixar a opção ativada.</div>
  </section></div>`;
 }
@@ -690,4 +692,17 @@ document.addEventListener('click',async e=>{
  if(isIOS())alert('Pra instalar no iPhone:\n\n1. Toque no botão Compartilhar (quadrado com seta pra cima)\n2. Toque em "Adicionar à Tela de Início"\n3. Toque em "Adicionar"\n\nPronto: a Trilha vira um app na sua tela inicial.');
 });
 new MutationObserver(()=>refreshInstallButtons()).observe(document.getElementById('app'),{childList:true});
+
+document.addEventListener('click',async e=>{
+ if(e.target.id!=='resetAttempts')return;
+ if(!confirm('Resetar suas provas?\n\nIsso apaga todo o seu histórico, pontos e posição no ranking. Seu acesso continua o mesmo. Não tem volta.'))return;
+ if(!confirm('Tem certeza mesmo? Última chance de desistir.'))return;
+ const b=e.target;b.disabled=true;b.textContent='Resetando...';
+ try{
+  await apiFetch('/api/my-attempts',{method:'DELETE'});
+  attempts=[];last=null;clearProgress();await refreshAccess();
+  alert('Pronto! Suas provas foram resetadas. Comece do zero e suba no ranking. 🚩');
+  setScreen('home');
+ }catch(error){b.disabled=false;b.textContent='↺ Resetar minhas provas e pontos';alert(error.message);}
+});
 </script></body></html>
