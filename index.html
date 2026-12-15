@@ -377,7 +377,35 @@ body.dark .trilha-dialog .td-cancel{background:#1d3a5f;color:#dbe7f7}
 body.dark .landing-hero p{color:#a9bcd8}
 .confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9998}
 </style>
-</head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
+
+<style>
+/* Loading + transicoes */
+#trilha-loader{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(160deg,#06101f,#0a1a38 55%,#063d2c);transition:opacity .45s ease}
+#trilha-loader.done{opacity:0;pointer-events:none}
+#trilha-loader .tl-logo{width:84px;height:84px;animation:tlPulse 1.6s ease-in-out infinite}
+#trilha-loader .tl-logo svg{width:100%;height:100%}
+#trilha-loader .tl-word{font:800 30px Sora,sans-serif;color:#fff;letter-spacing:-1px}
+#trilha-loader .tl-word span{color:#f5a623}
+.tl-ring{position:relative;width:132px;height:132px}
+.tl-ring svg{transform:rotate(-90deg)}
+.tl-ring .tl-track{stroke:rgba(255,255,255,.14)}
+.tl-ring .tl-bar{stroke:#2dd4a7;stroke-linecap:round;transition:stroke-dashoffset .35s ease}
+.tl-pct{position:absolute;inset:0;display:grid;place-items:center;font:800 30px Sora,sans-serif;color:#fff}
+.tl-phrase{font:600 14px 'IBM Plex Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:#7ef0c9;min-height:20px;text-align:center;padding:0 24px}
+@keyframes tlPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.content>*{animation:screenIn .34s cubic-bezier(.22,.9,.32,1) both}
+.content>*:nth-child(2){animation-delay:.05s}
+.content>*:nth-child(3){animation-delay:.1s}
+.content>*:nth-child(4){animation-delay:.15s}
+.landing>*{animation:screenIn .4s cubic-bezier(.22,.9,.32,1) both}
+.landing>*:nth-child(2){animation-delay:.07s}
+.landing>*:nth-child(3){animation-delay:.14s}
+@media(prefers-reduced-motion:reduce){.content>*,.landing>*,#trilha-loader .tl-logo{animation:none}}
+</style>
+</head><body><div id="trilha-loader"><div class="tl-logo" id="tlLogo"></div><div class="tl-word">trilha<span>.</span></div>
+<div class="tl-ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle class="tl-track" cx="66" cy="66" r="58" fill="none" stroke-width="9"/><circle class="tl-bar" id="tlBar" cx="66" cy="66" r="58" fill="none" stroke-width="9" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div class="tl-pct" id="tlPct">0%</div></div>
+<div class="tl-phrase" id="tlPhrase">Abrindo sua trilha…</div></div><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
 
 const SUPABASE_URL='https://prvsutyicrawtzqjsega.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_hlHASxlkWPw08Jp-1taL9A_hQUoM5Um';
@@ -862,7 +890,7 @@ if(screen==='quiz'&&quizStartedAt){const tick=()=>{const el=document.querySelect
 
 }
 sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recoveryMode=true;recoveryView();}});
-boot();
+boot().finally(()=>window.__trilhaLoaded&&window.__trilhaLoaded());
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('Service worker:',err)));}
 
 let deferredInstall=null;
@@ -934,4 +962,25 @@ function confetti(){
   if(now-start<2800)requestAnimationFrame(frame);else canvas.remove();
  })(start);
 }
+
+(function(){
+ const phrases=['Abrindo sua trilha…','Conferindo o gabarito…','Separando 6.440 questões…','Aquecendo o ranking…','Ajustando o cronômetro…','Quase lá…'];
+ let pct=0,phraseIdx=0;
+ const bar=document.getElementById('tlBar'),pctEl=document.getElementById('tlPct'),phraseEl=document.getElementById('tlPhrase'),loader=document.getElementById('trilha-loader');
+ const logoEl=document.getElementById('tlLogo');if(logoEl&&typeof LOGO!=='undefined')logoEl.innerHTML=LOGO;
+ const CIRC=364.4;
+ const tick=setInterval(()=>{
+  pct=Math.min(92,pct+Math.random()*13+4);
+  bar.style.strokeDashoffset=String(CIRC*(1-pct/100));
+  pctEl.textContent=Math.floor(pct)+'%';
+  const idx=Math.min(phrases.length-1,Math.floor(pct/18));
+  if(idx!==phraseIdx){phraseIdx=idx;phraseEl.textContent=phrases[idx];}
+ },240);
+ window.__trilhaLoaded=function(){
+  clearInterval(tick);
+  bar.style.strokeDashoffset='0';pctEl.textContent='100%';phraseEl.textContent='Bora estudar! 🚩';
+  setTimeout(()=>{loader.classList.add('done');setTimeout(()=>loader.remove(),500);},320);
+ };
+ setTimeout(()=>{if(document.body.contains(loader))window.__trilhaLoaded();},6000);
+})();
 </script></body></html>
