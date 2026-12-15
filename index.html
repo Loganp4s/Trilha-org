@@ -403,6 +403,36 @@ body.dark .landing-hero p{color:#a9bcd8}
 .landing>*:nth-child(3){animation-delay:.14s}
 @media(prefers-reduced-motion:reduce){.content>*,.landing>*,#trilha-loader .tl-logo{animation:none}}
 </style>
+
+<style>
+body.dark{background:#071426!important;color:#e6eefb!important}
+body.dark .main-area,body.dark .content{background:transparent}
+body.dark .panel,body.dark .card,body.dark .stat-card,body.dark .exam-card,body.dark .category-card,body.dark .cargo-card,body.dark .question-card,body.dark .rank-row,body.dark .landing-card,body.dark .profile-card,body.dark .profile-data,body.dark .question-nav,body.dark .auth-card,body.dark .free-note,body.dark .content-note,body.dark .privacy-note,body.dark .access-banner,body.dark .history-item,body.dark .attempt-row,body.dark .review-item{background:#0f2242!important;border:1px solid #1e3c63!important;color:#e6eefb!important;box-shadow:0 12px 30px rgba(0,0,0,.35)!important}
+body.dark h1,body.dark h2,body.dark h3,body.dark h4,body.dark b,body.dark strong,body.dark label{color:#f2f7ff!important}
+body.dark p,body.dark span,body.dark small,body.dark li,body.dark td,body.dark .muted{color:#b3c6e2}
+body.dark .eyebrow{color:#7ef0c9!important}
+body.dark .breadcrumb{color:#8fb3e8!important}
+body.dark .option{background:#0f2242!important;border-color:#24466e!important;color:#e6eefb!important}
+body.dark .option span{color:#e6eefb}
+body.dark .option.chosen{background:#0c3a2c!important;border-color:#14b981!important}
+body.dark .chip{background:#0f2242;color:#b3c6e2;border-color:#24466e!important}
+body.dark .chip.active{background:#f5a623!important;color:#231300!important;border-color:#f5a623!important}
+body.dark .level-tabs button,body.dark .tabs button{background:transparent;color:#8fb3e8}
+body.dark .level-tabs button.active,body.dark .tabs button.active{color:#7ef0c9}
+body.dark .profile-line{border-color:#1e3c63!important}
+body.dark .breakdown-track,body.dark .progress-track,body.dark .goal-track{background:#1d3a5f!important}
+body.dark .legend,body.dark .quiz-meta,body.dark .progress-line span{color:#8fb3e8!important}
+body.dark .back-btn,body.dark .back-top,body.dark .mobile-toggle{background:#0f2242!important;color:#dbe7f7!important}
+body.dark .subject-label{background:#0c3a2c;color:#7ef0c9}
+body.dark .origin-tag{background:#3a2c0c;color:#ffd98a}
+body.dark .difficulty{background:#1d3a5f;color:#b3c6e2}
+body.dark .result-banner,body.dark .welcome-card,body.dark .goal-card,body.dark .resume-card{border:1px solid #1e3c63}
+body.dark .landing-proof>div{background:#0f2242;border-color:#1e3c63}
+body.dark .faq-item,body.dark details{background:#0f2242;border-color:#1e3c63;color:#e6eefb}
+body.dark .google-btn{background:#fff;color:#1d2739}
+body.dark .toggle-row p{color:#8fb3e8}
+body.dark .stat-icon,body.dark .category-icon{background:#0c3a2c!important;color:#7ef0c9!important}
+</style>
 </head><body><div id="trilha-loader"><div class="tl-logo" id="tlLogo"></div><div class="tl-word">trilha<span>.</span></div>
 <div class="tl-ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle class="tl-track" cx="66" cy="66" r="58" fill="none" stroke-width="9"/><circle class="tl-bar" id="tlBar" cx="66" cy="66" r="58" fill="none" stroke-width="9" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div class="tl-pct" id="tlPct">0%</div></div>
 <div class="tl-phrase" id="tlPhrase">Abrindo sua trilha…</div></div><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
@@ -614,10 +644,11 @@ async function finish(){
  const total=exam.questions.length;
  let correct=answers.reduce((s,a,i)=>s+(a===exam.questions[i].answer?1:0),0);
  last={id:String(Date.now()),user:user.email,name:user.name,examId:exam.id,examTitle:exam.title,level:exam.level,date:new Date().toISOString(),answers:[...answers],correct,total,percent:Math.round(correct/total*100),points:correct*10};
+ const savingDone=showSaving();
  try{
   await apiFetch('/api/attempts',{method:'POST',body:JSON.stringify({exam_id:exam.id,exam_title:exam.title,level:exam.level,answers:{choices:[...answers],questionIds:exam.questions.map(q=>q.id)},correct,total,percent:last.percent,points:last.points})});
-  clearProgress();await loadAttempts();await refreshAccess();setScreen('result');if(last.percent>=70)setTimeout(confetti,350);
- }catch(error){finishing=false;alert(error.message);}
+  clearProgress();await loadAttempts();await refreshAccess();setScreen('result');savingDone(true);if(last.percent>=70)setTimeout(confetti,700);
+ }catch(error){savingDone(false);finishing=false;setTimeout(()=>alert(error.message),500);}
 }
 function reviewItem(q,i,chosen){let ok=chosen===q.answer;return `<div class="review-item ${ok?'correct':'incorrect'}"><button class="review-toggle" data-review="${i}"><span class="review-status">${ok?'✓':'×'}</span><span class="review-title"><b>Questão ${i+1}</b><small>${esc(q.subject)} · ${ok?'Você acertou':'Você errou'}</small></span><span class="review-answer">${chosen<0?'Em branco':`Sua resposta: ${letters[chosen]}`} · Gabarito: ${letters[q.answer]}</span><span>›</span></button><div class="review-content" id="review-${i}" hidden><p>${esc(q.statement)}</p><div class="review-options">${q.options.map((o,j)=>`<div class="${j===q.answer?'right-answer':''} ${j===chosen&&chosen!==q.answer?'wrong-answer':''}"><b>${letters[j]}</b><span>${o}</span>${j===q.answer?'✓':''}</div>`).join('')}</div><div class="explanation"><b>Entenda a resposta</b><p>${q.explanation}</p></div><span class="origin-tag">${q.origin||'Questão autoral'} · ${q.difficulty}</span></div></div>`}
 function resultView(){
@@ -772,11 +803,11 @@ async function loadAdmin(){
 
 async function shareResult(){
  try{await document.fonts.ready;}catch(e){}
- const c=document.createElement('canvas');c.width=1080;c.height=1080;
+ const c=document.createElement('canvas');c.width=1080;c.height=1920;
  const x=c.getContext('2d');
  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r);};
- const g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#081426');g.addColorStop(.6,'#0e2a52');g.addColorStop(1,'#07402f');
- x.fillStyle=g;x.fillRect(0,0,1080,1080);
+ const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#081426');g.addColorStop(.6,'#0e2a52');g.addColorStop(1,'#07402f');
+ x.fillStyle=g;x.fillRect(0,0,1080,1920);
  // curvas da trilha
  x.lineWidth=3;x.lineCap='round';
  [[900,700,560,330,.25],[820,640,500,270,.4],[740,580,440,210,.6]].forEach(([y0,y1,y2,y3,op])=>{
@@ -786,44 +817,44 @@ async function shareResult(){
  // logo + marca
  const logoImg=new Image();
  await new Promise(res=>{logoImg.onload=res;logoImg.onerror=res;logoImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(LOGO);});
- x.drawImage(logoImg,76,70,88,88);
+ x.drawImage(logoImg,76,150,104,104);
  x.textAlign='left';x.fillStyle='#fff';x.font='800 58px Sora, sans-serif';
- x.fillText('trilha',188,136);
- x.fillStyle='#f5a623';x.fillText('.',188+x.measureText('trilha').width,136);
+ x.font='800 68px Sora, sans-serif';x.fillText('trilha',206,232);
+ x.fillStyle='#f5a623';x.fillText('.',206+x.measureText('trilha').width,232);
  x.textAlign='right';x.fillStyle='#8fb3e8';x.font='700 26px "IBM Plex Mono", monospace';
- x.fillText('R E S U L T A D O',1004,136);
+ x.fillText('R E S U L T A D O',1004,232);
  // rotulo da prova
  x.textAlign='left';x.fillStyle='#7ef0c9';x.font='700 27px "IBM Plex Mono", monospace';
  const label=(last.examTitle+'').toUpperCase();
- x.fillText(label.length>44?label.slice(0,44)+'…':label,76,300);
+ x.textAlign='center';x.fillText(label.length>40?label.slice(0,40)+'…':label,540,440);
  // anel
- x.lineWidth=40;x.strokeStyle='rgba(255,255,255,.14)';x.beginPath();x.arc(806,540,168,0,7);x.stroke();
- const rg=x.createLinearGradient(638,372,974,708);rg.addColorStop(0,'#7ef0c9');rg.addColorStop(1,'#14b981');
+ x.lineWidth=46;x.strokeStyle='rgba(255,255,255,.14)';x.beginPath();x.arc(540,760,215,0,7);x.stroke();
+ const rg=x.createLinearGradient(325,545,755,975);rg.addColorStop(0,'#7ef0c9');rg.addColorStop(1,'#14b981');
  x.strokeStyle=rg;x.lineCap='round';x.beginPath();
- x.arc(806,540,168,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(last.percent,2)/100);x.stroke();
- x.textAlign='center';x.fillStyle='#fff';x.font='800 118px Sora, sans-serif';
- x.fillText(last.percent+'%',806,582);
+ x.arc(540,760,215,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(last.percent,2)/100);x.stroke();
+ x.textAlign='center';x.fillStyle='#fff';x.font='800 150px Sora, sans-serif';
+ x.fillText(last.percent+'%',540,815);
  // acertos
- x.textAlign='left';x.font='800 76px Sora, sans-serif';
- x.fillText(last.correct+' de '+last.total,76,540);
+ x.textAlign='center';x.font='800 88px Sora, sans-serif';x.fillStyle='#fff';
+ x.fillText(last.correct+' de '+last.total,540,1140);
  x.fillStyle='#c6d4ee';x.font='600 38px Sora, sans-serif';
- x.fillText('questões certas',76,604);
+ x.fillText('questões certas',540,1210);
  // chips
  const erros=last.total-last.correct;
  const chips=[['✓ '+last.correct+' ACERTOS','#2dd4a7','#7ef0c9',252],['✗ '+erros+' ERROS','#f5a623','#ffd98a',222]];
- let cx=76;
+ let cx=540-(252+20+222)/2;
  chips.forEach(([txt,border,fg,w])=>{
-  x.fillStyle='rgba(255,255,255,.08)';rr(cx,672,w,70,14);x.fill();
-  x.strokeStyle=border;x.globalAlpha=.55;x.lineWidth=2;rr(cx,672,w,70,14);x.stroke();x.globalAlpha=1;
-  x.fillStyle=fg;x.font='700 29px "IBM Plex Mono", monospace';x.fillText(txt,cx+26,717);
+  x.fillStyle='rgba(255,255,255,.08)';rr(cx,1290,w,76,16);x.fill();
+  x.strokeStyle=border;x.globalAlpha=.55;x.lineWidth=2;rr(cx,1290,w,76,16);x.stroke();x.globalAlpha=1;
+  x.fillStyle=fg;x.font='700 29px "IBM Plex Mono", monospace';x.textAlign='left';x.fillText(txt,cx+26,1340);
   cx+=w+20;
  });
  x.fillStyle='#fff';x.font='800 42px Sora, sans-serif';
- x.fillText('Cada simulado, um passo',76,852);
- x.fillText('mais perto da aprovação.',76,906);
- x.fillStyle='#f5a623';rr(76,946,470,80,40);x.fill();
+ x.textAlign='center';x.font='800 52px Sora, sans-serif';x.fillText('Cada simulado, um passo',540,1520);
+ x.fillText('mais perto da aprovação.',540,1592);
+ x.fillStyle='#f5a623';rr(280,1680,520,96,48);x.fill();
  x.fillStyle='#231300';x.textAlign='center';x.font='800 33px Sora, sans-serif';
- x.fillText('Primeiro simulado grátis',311,998);
+ x.font='800 38px Sora, sans-serif';x.fillText('Primeiro simulado grátis',540,1742);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
  const file=new File([blob],'meu-resultado-trilha.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -983,4 +1014,28 @@ function confetti(){
  };
  setTimeout(()=>{if(document.body.contains(loader))window.__trilhaLoaded();},6000);
 })();
+
+function showSaving(){
+ const phrases=['Salvando seu resultado…','Conferindo gabarito…','Somando seus pontos…','Atualizando o ranking…'];
+ const el=document.createElement('div');el.id='trilha-loader';
+ el.innerHTML=`<div class="tl-logo">${LOGO}</div><div class="tl-word">trilha<span>.</span></div>
+ <div class="tl-ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle class="tl-track" cx="66" cy="66" r="58" fill="none" stroke-width="9"/><circle class="tl-bar" cx="66" cy="66" r="58" fill="none" stroke-width="9" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div class="tl-pct">0%</div></div>
+ <div class="tl-phrase">${phrases[0]}</div>`;
+ document.body.appendChild(el);
+ const bar=el.querySelector('.tl-bar'),pctEl=el.querySelector('.tl-pct'),phraseEl=el.querySelector('.tl-phrase');
+ let pct=0,idx=0;
+ const tick=setInterval(()=>{
+  pct=Math.min(92,pct+Math.random()*16+6);
+  bar.style.strokeDashoffset=String(364.4*(1-pct/100));
+  pctEl.textContent=Math.floor(pct)+'%';
+  const ni=Math.min(phrases.length-1,Math.floor(pct/26));
+  if(ni!==idx){idx=ni;phraseEl.textContent=phrases[idx];}
+ },220);
+ return function done(ok){
+  clearInterval(tick);
+  bar.style.strokeDashoffset='0';pctEl.textContent='100%';
+  phraseEl.textContent=ok?'Salvo! 🎉':'Ops…';
+  setTimeout(()=>{el.classList.add('done');setTimeout(()=>el.remove(),450);},ok?420:150);
+ };
+}
 </script></body></html>
