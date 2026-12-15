@@ -226,7 +226,8 @@ const CARGOS=[
 ];
 
 async function loadAttempts(){if(!user)return;const {data,error}=await sb.from('attempts').select('*').order('created_at',{ascending:false});if(error){console.error(error);return}attempts=(data||[]).map(a=>({id:a.id,user:user.email,name:user.name,examId:a.exam_id,examTitle:a.exam_title,level:a.level,date:a.created_at,answers:Array.isArray(a.answers)?a.answers:(a.answers?.choices||[]),questionIds:Array.isArray(a.answers)?[]:(a.answers?.questionIds||[]),correct:a.correct,total:a.total,percent:a.percent,points:a.points}));}
-async function apiFetch(path,options={}){const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)throw new Error('Sua sessão expirou. Entre novamente.');const response=await fetch(path,{...options,headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token,...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||data.detail||data.error||'Não foi possível concluir a operação.');return data;}
+const API_ERRORS={unauthorized:'Sua sessão expirou. Saia e entre novamente pra salvar.',payment_required:'Seu simulado grátis já foi usado. Desbloqueie o acesso vitalício pra continuar.',invalid_attempt:'Não consegui salvar esta prova. Tente finalizar de novo.',invalid_result:'Não consegui salvar este resultado. Tente finalizar de novo.',attempt_save_failed:'O servidor não conseguiu salvar agora. Suas respostas estão guardadas — tente de novo em instantes.',access_lookup_failed:'Não consegui verificar seu acesso agora. Tente de novo em instantes.'};
+async function apiFetch(path,options={},retry=true){const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)throw new Error('Sua sessão expirou. Entre novamente.');let response;try{response=await fetch(path,{...options,headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token,...(options.headers||{})}});}catch(e){throw new Error('Sem conexão com o servidor. Suas respostas estão guardadas — confira a internet e tente de novo.');}const data=await response.json().catch(()=>({}));if(response.status===401&&retry){const {data:refreshed}=await sb.auth.refreshSession();if(refreshed?.session)return apiFetch(path,options,false);}if(!response.ok)throw new Error(data.message||API_ERRORS[data.error]||'Não foi possível concluir a operação. Tente de novo.');return data;}
 async function refreshAccess(){if(!user){accessState=null;return}try{accessState=await apiFetch('/api/access',{method:'GET'});}catch(error){console.error('Acesso Trilha:',error);accessState=null;}}
 function accessBanner(){if(!accessState||accessState.hasAccess||!accessState.hasUsedTrial)return '';return `<section class="panel access-banner"><div><span class="eyebrow">SUA PRIMEIRA ETAPA FOI CONCLUÍDA</span><h3>Continue sua preparação sem limites.</h3><p>Desbloqueie todos os simulados, o banco de questões e os demais recursos por R$ 9,99 na promoção de lançamento (depois R$ 15), no Pix ou em até 3x sem juros no cartão.</p></div><button class="btn primary" data-buy>Desbloquear acesso vitalício · R$ 9,99</button></section>`;}
 function requireExamAccess(){if(accessState&&!accessState.canStartExam){setScreen('exams');return false}return true;}
@@ -396,14 +397,16 @@ function quizView(){
  <div class="legend"><span><i class="dot done-dot"></i> Respondida</span><span><i class="dot"></i> Em branco</span><span><i class="dot current-dot"></i> Atual</span></div>
  <button class="btn primary full" id="finish2">Finalizar simulado</button></aside></div>`;
 }
+let finishing=false;
 async function finish(){
+ if(finishing)return;finishing=true;
  const total=exam.questions.length;
  let correct=answers.reduce((s,a,i)=>s+(a===exam.questions[i].answer?1:0),0);
  last={id:String(Date.now()),user:user.email,name:user.name,examId:exam.id,examTitle:exam.title,level:exam.level,date:new Date().toISOString(),answers:[...answers],correct,total,percent:Math.round(correct/total*100),points:correct*10};
  try{
   await apiFetch('/api/attempts',{method:'POST',body:JSON.stringify({exam_id:exam.id,exam_title:exam.title,level:exam.level,answers:{choices:[...answers],questionIds:exam.questions.map(q=>q.id)},correct,total,percent:last.percent,points:last.points})});
   clearProgress();await loadAttempts();await refreshAccess();setScreen('result');
- }catch(error){alert(error.message);}
+ }catch(error){finishing=false;alert(error.message);}
 }
 function reviewItem(q,i,chosen){let ok=chosen===q.answer;return `<div class="review-item ${ok?'correct':'incorrect'}"><button class="review-toggle" data-review="${i}"><span class="review-status">${ok?'✓':'×'}</span><span class="review-title"><b>Questão ${i+1}</b><small>${esc(q.subject)} · ${ok?'Você acertou':'Você errou'}</small></span><span class="review-answer">${chosen<0?'Em branco':`Sua resposta: ${letters[chosen]}`} · Gabarito: ${letters[q.answer]}</span><span>›</span></button><div class="review-content" id="review-${i}" hidden><p>${esc(q.statement)}</p><div class="review-options">${q.options.map((o,j)=>`<div class="${j===q.answer?'right-answer':''} ${j===chosen&&chosen!==q.answer?'wrong-answer':''}"><b>${letters[j]}</b><span>${o}</span>${j===q.answer?'✓':''}</div>`).join('')}</div><div class="explanation"><b>Entenda a resposta</b><p>${q.explanation}</p></div><span class="origin-tag">${q.origin||'Questão autoral'} · ${q.difficulty}</span></div></div>`}
 function resultView(){
