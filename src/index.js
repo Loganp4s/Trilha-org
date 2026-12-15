@@ -211,8 +211,12 @@ async function handleApi(request, env) {
         }
       });
       return json({ saved: true, access: await userAccess(env, user.id) }, 201);
-    } catch {
-      return json({ error: "attempt_save_failed" }, 500);
+    } catch (error) {
+      console.error("Trilha attempt save failed:", error?.message || error);
+      return json({
+        error: "attempt_save_failed",
+        detail: String(error?.message || "unknown_error").slice(0, 500)
+      }, 500);
     }
   }
 
