@@ -216,6 +216,16 @@ async function handleApi(request, env) {
     }
   }
 
+if (path === "/api/my-attempts" && request.method === "DELETE") {
+    try {
+      await db(env, "attempts?user_id=eq." + encodeURIComponent(user.id), { method: "DELETE", prefer: "return=minimal" });
+      return json({ deleted: true, access: await userAccess(env, user.id) });
+    } catch (error) {
+      console.error("Trilha attempts reset failed:", error?.message || error);
+      return json({ error: "reset_failed" }, 500);
+    }
+  }
+
   if (path === "/api/attempts" && request.method === "POST") {
     const payload = await readJson(request);
     const rawChoices = Array.isArray(payload?.answers) ? payload.answers : payload?.answers?.choices;
