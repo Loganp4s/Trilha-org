@@ -109,7 +109,8 @@ async function handleApi(request, env) {
   const path = url.pathname;
 
   if (path === "/api/health" && request.method === "GET") {
-    return json({ ok: true, service: "trilha-api" });
+    const key = String(env.SUPABASE_SERVICE_ROLE_KEY || "");
+    return json({ ok: true, service: "trilha-api", supabaseKeyConfigured: Boolean(key), supabaseKeyType: key.startsWith("sb_secret_") ? "secret" : key.startsWith("eyJ") ? "legacy_jwt" : key ? "other" : "missing", supabaseKeyLength: key.length });
   }
 
   if (path === "/api/infinitepay-webhook" && request.method === "POST") {
