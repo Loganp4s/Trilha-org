@@ -36,3 +36,9 @@ drop policy if exists "Attempts: insert own" on public.attempts;
 revoke insert on public.attempts from authenticated;
 
 -- O Worker usa a chave service_role, que ignora RLS. Usuários não podem conceder acesso a si mesmos.
+
+-- O Worker acessa as tabelas via PostgREST com a chave secreta (role service_role).
+-- Sem estes grants, o banco responde 403 (42501) mesmo com a chave correta.
+grant select, insert, update on public.attempts to service_role;
+grant select, insert, update on public.billing_orders to service_role;
+grant select, insert, update on public.access_entitlements to service_role;
