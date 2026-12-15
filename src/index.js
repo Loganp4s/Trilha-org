@@ -261,6 +261,7 @@ async function handleApi(request, env) {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
     const origin = request.headers.get("origin");
     if (request.method === "OPTIONS") {
       return cors(new Response(null, { status: 204 }), origin);
