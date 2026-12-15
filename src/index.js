@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://prvsutyicrawtzqjsega.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hlHASxlkWPw08Jp-1taL9A_hQUoM5Um";
-const APP_ORIGIN = "https://trilha-concursos.loganpenalva123.workers.dev";
+const APP_ORIGIN = "https://trilha-concursos.trilhaapp.workers.dev";
 const PRICE_CENTS = 999; // promocao de lancamento (preco oficial R$ 15)
 const PRODUCT_DESCRIPTION = "Trilha — acesso vitalício";
 
@@ -150,8 +150,8 @@ async function handleApi(request, env) {
         headers: { "content-type": "application/json", "x-api-key": env.INFINITEPAY_API_KEY },
         body: JSON.stringify({
           order_nsu: orderNsu,
-          redirect_url: APP_ORIGIN + "/?payment=return",
-          webhook: { url: APP_ORIGIN + "/api/infinitepay-webhook", events: ["paid"] },
+          redirect_url: new URL(request.url).origin + "/?payment=return",
+          webhook: { url: new URL(request.url).origin + "/api/infinitepay-webhook", events: ["paid"] },
           items: [{ quantity: 1, price: PRICE_CENTS, description: PRODUCT_DESCRIPTION }],
           options: { single_payment: true, assured_installments: 3, valid_until: new Date(Date.now() + 30 * 86400000).toISOString() }
         })
