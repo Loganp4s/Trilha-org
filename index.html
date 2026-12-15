@@ -335,6 +335,23 @@ table{display:block;overflow-x:auto;max-width:100%}
  .category-card h3,.cargo-card h3{font-size:17px}
 }
 </style>
+
+<style>
+/* Conforto visual: fundo neutro quente, menos esforco pra vista */
+body{background:linear-gradient(180deg,#f3efe6 0,#f8f5ee 340px)!important;color:#1d2739}
+.panel,.card,.stat-card,.exam-card,.category-card,.cargo-card,.question-card,.rank-row,.landing-card{background:#fffdf8!important}
+.option{background:#fffdf8!important}
+.option.chosen{background:#e9f9f2!important}
+.topbar{background:rgba(255,253,248,.88)!important}
+.bottom-nav{background:rgba(255,253,248,.94)!important}
+.subject-label{background:#e4f7ef;color:#0b7d5f;padding:4px 10px;border-radius:999px;font-weight:700}
+.origin-tag{background:#fdf3e0;color:#9a6a12;padding:4px 10px;border-radius:999px}
+.difficulty{background:#eef2f8;color:#44546e;padding:4px 10px;border-radius:999px}
+.question-card h2{color:#14213a}
+.option-letter{background:#f1ead9!important}
+.option.chosen .option-letter{background:#14b981!important;color:#fff}
+::selection{background:#bdeeda}
+</style>
 </head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
 
 const SUPABASE_URL='https://prvsutyicrawtzqjsega.supabase.co';
