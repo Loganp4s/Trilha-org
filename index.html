@@ -578,6 +578,18 @@ body.dark .goal-card h3,body.dark .goal-card h2{color:#f2f7ff!important}
 body.dark .goal-card p{color:#b3c6e2!important}
 .review-card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
+
+<style>
+/* Modelo ambar: icone esquerda, texto esquerda, botao direita */
+.goal-card,.review-card,.resume-card{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;flex-wrap:wrap;gap:6px 14px}
+.goal-card .flame{font-size:26px!important;flex:none}
+.goal-card>div{flex:1;min-width:0}
+.goal-card .goal-track{flex-basis:100%;height:8px;border-radius:99px;background:#f1e8d2;overflow:hidden}
+.goal-card .goal-track i{display:block;height:100%;background:linear-gradient(90deg,#f5a623,#ff7a1a);border-radius:99px}
+.resume-card .grow{flex:1;min-width:0;text-align:left}
+.resume-card .btn{flex:none;margin:0!important}
+.resume-card h3{text-align:left}
+</style>
 </head><body><div id="trilha-loader"><div class="tl-logo" id="tlLogo"></div><div class="tl-word">trilha<span>.</span></div>
 <div class="tl-ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle class="tl-track" cx="66" cy="66" r="58" fill="none" stroke-width="9"/><circle class="tl-bar" id="tlBar" cx="66" cy="66" r="58" fill="none" stroke-width="9" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div class="tl-pct" id="tlPct">0%</div></div>
 <div class="tl-phrase" id="tlPhrase">Abrindo sua trilha…</div></div><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
@@ -1026,7 +1038,7 @@ function reviewCard(){
  const pool=errorPool();
  if(!pool.length)return '';
  const subjects=[...new Set(pool.map(q=>q.subject))];
- return `<section class="resume-card" style="background:linear-gradient(120deg,#3b1d5e,#5b2a86)"><div class="grow"><h3>🎯 Revisão de erros</h3><p>Você tem ${pool.length} ${pool.length===1?'questão errada':'questões erradas'} aguardando revanche${subjects.length?` em ${subjects.slice(0,3).map(esc).join(', ')}${subjects.length>3?' e mais':''}`:''}. Acertou na revisão, ela sai da lista.</p></div><button class="btn white" id="startErrorReview">Refazer só os erros →</button></section>`;
+ return `<section class="resume-card" style="background:linear-gradient(120deg,#0a1a38,#0b4a3a)"><div class="grow"><h3>🎯 Revisão de erros</h3><p>Você tem ${pool.length} ${pool.length===1?'questão errada':'questões erradas'} aguardando revanche${subjects.length?` em ${subjects.slice(0,3).map(esc).join(', ')}${subjects.length>3?' e mais':''}`:''}. Acertou na revisão, ela sai da lista.</p></div><button class="btn white" id="startErrorReview">Refazer só os erros →</button></section>`;
 }
 function startErrorReview(questions){
  const pool=questions&&questions.length?questions:errorPool();
