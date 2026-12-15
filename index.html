@@ -237,6 +237,78 @@ input:focus{outline:2px solid rgba(20,185,129,.45);border-color:#14b981!importan
 .free-note,.content-note,.privacy-note{border-radius:18px!important}
 .rank-row{border-radius:16px!important}
 </style>
+
+<style>
+/* Auditoria UX v3: proporcoes e responsivo */
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100%}
+img,svg{max-width:100%}
+.brand-mark{display:inline-flex;flex:none;align-items:center;justify-content:center}
+.brand-mark svg{width:100%;height:100%;display:block}
+.sidebar .brand-mark{width:42px;height:42px}
+.landing .brand-mark{width:40px;height:40px}
+button{min-height:40px}
+.btn{font-size:14px;padding:12px 18px}
+.content{width:100%;max-width:1180px}
+.stats-grid,.exam-grid,.category-grid,.cargo-grid,.landing-grid,.admin-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))!important}
+@media(max-width:760px){
+ .stats-grid{grid-template-columns:1fr 1fr!important}
+ .category-grid,.cargo-grid{grid-template-columns:1fr 1fr!important}
+ .exam-grid{grid-template-columns:1fr!important}
+ .topbar h1{font-size:19px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .breadcrumb{font-size:9px!important;letter-spacing:1.6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .content{padding:16px 14px 112px!important}
+ h2{font-size:21px;line-height:1.25}
+}
+/* Prova */
+.quiz-layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px;align-items:start}
+.question-card{padding:24px!important;border-radius:20px!important}
+.question-card h2{font-size:21px;line-height:1.45;margin:12px 0 18px;letter-spacing:-.3px}
+.options{display:grid;gap:10px}
+.option{font-size:15px!important;line-height:1.5!important;padding:14px 16px!important;min-height:54px;width:100%}
+.option-letter{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#eef2f8;font-weight:800;font-size:14px}
+.option.chosen,.option.selected{border-color:#14b981!important;background:#e9f9f2!important}
+.option.chosen .option-letter{background:#14b981;color:#fff}
+.question-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.question-actions .btn{flex:1;justify-content:center}
+.question-dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px}
+.question-dots button{height:40px;border-radius:11px;border:1.5px solid #e2ebf5;background:#fff;font-weight:700;font-size:13px}
+.question-dots button.done{background:#e4f7ef;border-color:#9fd8c3;color:#0b7d5f}
+.question-dots button.current{border-color:#0a1a38;background:#0a1a38;color:#fff}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.quiz-meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#5b6b84;flex-wrap:wrap}
+@media(max-width:900px){
+ .quiz-layout{grid-template-columns:1fr!important}
+ .question-nav{order:2}
+ .question-card{padding:18px!important}
+ .question-card h2{font-size:19px}
+ .option{font-size:14.5px!important;padding:13px 14px!important}
+}
+/* Ranking */
+.rank-list,.leaderboard{display:grid;gap:10px}
+.rank-row{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 16px!important;background:#fff;border:1px solid #e2ebf5}
+.rank-number{font-size:16px!important;text-align:center}
+.rank-person{min-width:0}
+.rank-person b,.rank-person span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-person .avatar,.rank-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%}
+@media(max-width:760px){.rank-row{grid-template-columns:36px minmax(0,1fr) auto;padding:12px!important;gap:9px}}
+/* Tabelas e listas */
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;text-align:left;font-size:13.5px}
+.panel{overflow:hidden}
+.history-item,.attempt-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* Landing e auth */
+.landing-hero h1{font-size:clamp(30px,7vw,54px)!important}
+.landing-cta .btn{min-height:52px}
+.auth-card,.login-card{max-width:440px;margin:0 auto;width:100%}
+input[type=text],input[type=email],input[type=password]{width:100%;min-height:48px;font-size:16px;padding:12px 14px}
+@media(max-width:760px){.landing{padding:18px 16px 48px}.landing-proof{gap:8px}.landing-proof>div{flex:1 1 40%}}
+/* Perfil */
+.profile-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.profile-layout{grid-template-columns:1fr}}
+.profile-avatar{width:96px;height:96px;margin:0 auto}
+.toggle-row{display:flex;justify-content:space-between;gap:14px;align-items:center}
+</style>
 </head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
 
 const SUPABASE_URL='https://prvsutyicrawtzqjsega.supabase.co';
