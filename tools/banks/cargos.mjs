@@ -1,0 +1,422 @@
+// Questões específicas por cargo (Professor, Merendeira, Guarda Municipal,
+// Agente Administrativo, Agente de Saúde e Serviços Gerais).
+// Conceitos curados de legislação e prática profissional; questões autorais,
+// sem reprodução de provas oficiais nem atribuição a bancas reais.
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const clean = (s) => String(s).trim().replace(/\.$/, '');
+
+function buildSubject(h, subject, concepts) {
+  const items = concepts.map(([term, def, src], i) => ({ term, def: clean(def), src, i }));
+  const out = [];
+  function others(item, n) {
+    const near = [];
+    for (let d = 1; d <= 20 && near.length < 16; d++) {
+      for (const j of [item.i - d, item.i + d]) {
+        if (j < 0 || j >= items.length) continue;
+        const c = items[j];
+        if (c !== item && !near.includes(c)) near.push(c);
+      }
+    }
+    const pool = near.length >= n ? near : items.filter((c) => c !== item);
+    const picked = [];
+    for (const c of h.shuffle(pool)) {
+      if (picked.length >= n) break;
+      if (!picked.some((p) => p.def === c.def || p.term === c.term)) picked.push(c);
+    }
+    return picked;
+  }
+  const wrongDefs = (it) => others(it, 4).map((c) => cap(c.def) + '.');
+  const wrongTerms = (it) => others(it, 4).map((c) => c.term);
+  const expl = (it, extra = '') => `${extra}${it.term}: ${it.def} (${it.src}).`;
+
+  const templates = [
+    (it) => ({ statement: `Em ${subject}, o que caracteriza ${it.term}?`, correct: cap(it.def) + '.', wrongs: wrongDefs(it), explanation: expl(it) }),
+    (it) => ({ statement: `A descrição a seguir corresponde a qual conceito de ${subject}? "${cap(it.def)}."`, correct: it.term, wrongs: wrongTerms(it), explanation: expl(it, 'A descrição corresponde a ') }),
+    (it) => ({ statement: `Sobre ${it.term}, no âmbito de ${subject}, assinale a alternativa correta.`, correct: `${it.term}: ${it.def}.`, wrongs: others(it, 4).map((c) => `${it.term}: ${c.def}.`), explanation: expl(it) }),
+    (it) => ({ statement: `Assinale a alternativa que apresenta corretamente o conceito de ${it.term}.`, correct: cap(it.def) + '.', wrongs: wrongDefs(it), explanation: expl(it) }),
+    (it) => ({ statement: `Numa prova de ${subject}, a banca descreve: "${cap(it.def)}." O conceito descrito é:`, correct: it.term, wrongs: wrongTerms(it), explanation: expl(it, 'O conceito descrito é ') }),
+    (it) => ({ statement: `Qual das alternativas define corretamente ${it.term}?`, correct: `${cap(it.def)}.`, wrongs: wrongDefs(it), explanation: expl(it) }),
+  ];
+
+  for (const it of items) {
+    templates.forEach((tpl, ti) => {
+      const q = tpl(it);
+      out.push(h.q({
+        subject,
+        statement: q.statement,
+        correct: q.correct,
+        wrongs: q.wrongs,
+        explanation: q.explanation,
+        level: (it.i + ti) % 2 === 0 ? 'Ensino Médio' : 'Ensino Superior',
+        difficulty: ti % 3 === 0 ? 'Fácil' : ti % 3 === 1 ? 'Intermediária' : 'Difícil',
+      }));
+    });
+  }
+  return out;
+}
+
+const PEDAGOGIA = [
+  ['a avaliação diagnóstica', 'identificação dos conhecimentos prévios dos alunos para orientar o planejamento do ensino', 'avaliação da aprendizagem'],
+  ['a avaliação formativa', 'acompanhamento contínuo do processo de aprendizagem, com devolutivas para ajustar o ensino', 'avaliação da aprendizagem'],
+  ['a avaliação somativa', 'verificação dos resultados ao final de um período ou etapa de ensino', 'avaliação da aprendizagem'],
+  ['o planejamento de aula', 'organização prévia de objetivos, conteúdos, estratégias e avaliação de uma aula', 'didática'],
+  ['a sequência didática', 'conjunto articulado de atividades organizadas em torno de um objetivo de aprendizagem', 'didática'],
+  ['a zona de desenvolvimento proximal', 'distância entre o que a criança faz sozinha e o que consegue fazer com ajuda de alguém mais experiente, conceito de Vygotsky', 'teorias da aprendizagem'],
+  ['a aprendizagem significativa', 'integração de novos conhecimentos à estrutura cognitiva prévia do aluno, conceito de Ausubel', 'teorias da aprendizagem'],
+  ['o construtivismo', 'concepção segundo a qual o aluno constrói ativamente o conhecimento a partir de suas experiências, associada a Piaget', 'teorias da aprendizagem'],
+  ['a pedagogia histórico-crítica', 'tendência pedagógica de Dermeval Saviani que defende a transmissão do saber elaborado como instrumento de emancipação', 'tendências pedagógicas'],
+  ['a educação bancária', 'crítica de Paulo Freire ao ensino em que o professor deposita conteúdos no aluno passivo', 'Paulo Freire'],
+  ['a alfabetização', 'processo de aquisição do sistema de escrita alfabética, com domínio da leitura e da escrita', 'alfabetização e letramento'],
+  ['o letramento', 'uso social da leitura e da escrita nas práticas cotidianas', 'alfabetização e letramento'],
+  ['a interdisciplinaridade', 'integração entre disciplinas em torno de um tema ou problema comum', 'currículo'],
+  ['o currículo oculto', 'aprendizagens não previstas oficialmente, transmitidas pelas relações e rotinas da escola', 'currículo'],
+  ['a gestão democrática da escola', 'participação da comunidade escolar nas decisões, por meio de conselhos e eleições', 'gestão escolar'],
+  ['o projeto político-pedagógico (PPP)', 'documento que define a identidade, os objetivos e as ações da escola, construído coletivamente', 'gestão escolar'],
+  ['a educação inclusiva', 'garantia de acesso, permanência e aprendizagem de todos os alunos, respeitadas as diferenças', 'educação inclusiva'],
+  ['o atendimento educacional especializado (AEE)', 'serviço de apoio complementar ou suplementar para alunos público-alvo da educação especial', 'educação especial'],
+  ['a ludicidade', 'uso do brincar e dos jogos como recurso de aprendizagem, essencial na educação infantil', 'educação infantil'],
+  ['a mediação pedagógica', 'intervenção do professor que facilita a relação do aluno com o conhecimento', 'didática'],
+  ['os objetivos de aprendizagem', 'resultados esperados ao final de uma atividade, unidade ou etapa de ensino', 'planejamento'],
+  ['a recuperação paralela', 'estudos de recuperação oferecidos ao longo do período letivo aos alunos com baixo rendimento', 'LDB, art. 24'],
+  ['a progressão continuada', 'organização do ensino em ciclos, sem retenção ao final de cada ano dentro do ciclo', 'organização escolar'],
+  ['a formação continuada', 'aperfeiçoamento permanente do professor ao longo da carreira', 'formação docente'],
+  ['a BNCC', 'Base Nacional Comum Curricular, documento que define as aprendizagens essenciais de todos os alunos da educação básica', 'BNCC'],
+  ['as competências gerais da BNCC', 'conjunto de dez competências que orientam toda a educação básica, como conhecimento, pensamento científico e empatia', 'BNCC'],
+];
+
+const LEGISLACAO_EDUCACIONAL = [
+  ['a LDB', 'Lei nº 9.394/1996, Lei de Diretrizes e Bases da Educação Nacional', 'LDB'],
+  ['a educação básica obrigatória', 'educação gratuita dos 4 aos 17 anos, abrangendo pré-escola, ensino fundamental e ensino médio', 'CF, art. 208; LDB, art. 4º'],
+  ['o ensino fundamental', 'etapa obrigatória de nove anos, com início aos seis anos de idade', 'LDB, art. 32'],
+  ['a educação infantil', 'primeira etapa da educação básica, oferecida em creches e pré-escolas para crianças de até cinco anos', 'LDB, art. 29'],
+  ['o ensino médio', 'etapa final da educação básica, com duração mínima de três anos', 'LDB, art. 35'],
+  ['os 200 dias letivos', 'carga mínima anual de duzentos dias de efetivo trabalho escolar na educação básica', 'LDB, art. 24'],
+  ['as 800 horas anuais', 'carga horária mínima anual da educação básica, distribuída em pelo menos 200 dias letivos', 'LDB, art. 24'],
+  ['a frequência mínima de 75%', 'percentual mínimo de frequência exigido para aprovação no ensino fundamental e médio', 'LDB, art. 24'],
+  ['o FUNDEB', 'Fundo de Manutenção e Desenvolvimento da Educação Básica e de Valorização dos Profissionais da Educação', 'EC nº 108/2020'],
+  ['o piso salarial do magistério', 'valor mínimo nacional do vencimento inicial dos profissionais do magistério público da educação básica', 'Lei nº 11.738/2008'],
+  ['a hora-atividade', 'parcela da jornada do professor destinada a estudos, planejamento e avaliação, de no mínimo um terço', 'Lei nº 11.738/2008'],
+  ['o ECA', 'Lei nº 8.069/1990, Estatuto da Criança e do Adolescente', 'ECA'],
+  ['o dever de matricular', 'obrigação dos pais ou responsáveis de matricular crianças e adolescentes na rede regular de ensino', 'ECA, art. 55'],
+  ['a comunicação de maus-tratos', 'dever dos dirigentes de estabelecimentos de ensino de comunicar ao Conselho Tutelar casos de maus-tratos envolvendo alunos', 'ECA, art. 56'],
+  ['o PNE', 'Plano Nacional de Educação, que estabelece diretrizes, metas e estratégias para a educação por dez anos', 'Lei nº 13.005/2014'],
+  ['a autonomia pedagógica da escola', 'liberdade da escola para elaborar e executar sua proposta pedagógica, assegurada pela LDB', 'LDB, art. 12'],
+  ['os dias letivos e a recuperação', 'obrigação da escola de prover meios para a recuperação dos alunos de menor rendimento', 'LDB, art. 12'],
+  ['a formação de docentes', 'formação em nível superior, em curso de licenciatura, admitida a de nível médio para educação infantil e anos iniciais', 'LDB, art. 62'],
+  ['o ensino religioso', 'disciplina de oferta obrigatória e matrícula facultativa no ensino fundamental público', 'CF, art. 210; LDB, art. 33'],
+  ['a educação de jovens e adultos (EJA)', 'modalidade destinada a quem não teve acesso ou continuidade de estudos na idade própria', 'LDB, art. 37'],
+  ['a educação especial', 'modalidade transversal oferecida preferencialmente na rede regular de ensino a alunos com deficiência e altas habilidades', 'LDB, art. 58'],
+  ['a língua brasileira de sinais (Libras)', 'meio legal de comunicação e expressão das comunidades surdas, reconhecida pela Lei nº 10.436/2002', 'Lei nº 10.436/2002'],
+  ['o material didático e o PNLD', 'programa federal que distribui livros e materiais didáticos às escolas públicas', 'PNLD'],
+  ['a alimentação escolar (PNAE)', 'programa que oferece alimentação aos alunos da educação básica pública', 'Lei nº 11.947/2009'],
+  ['o transporte escolar', 'dever do poder público de garantir transporte aos alunos da rede pública, conforme o PNATE', 'Lei nº 10.880/2004'],
+  ['a valorização dos profissionais da educação', 'princípio constitucional que inclui planos de carreira e piso salarial profissional nacional', 'CF, art. 206'],
+];
+
+const NUTRICAO_ALIMENTAR = [
+  ['o PNAE', 'Programa Nacional de Alimentação Escolar, que oferece alimentação aos alunos da educação básica pública', 'Lei nº 11.947/2009'],
+  ['a segurança alimentar e nutricional', 'garantia de acesso regular e permanente a alimentos de qualidade, em quantidade suficiente', 'Lei nº 11.346/2006'],
+  ['os macronutrientes', 'carboidratos, proteínas e lipídios, nutrientes necessários em maior quantidade', 'nutrição básica'],
+  ['os micronutrientes', 'vitaminas e minerais, necessários em pequenas quantidades', 'nutrição básica'],
+  ['a função das proteínas', 'construção e reparo dos tecidos do corpo, encontradas em carnes, ovos, leite e feijão', 'nutrição básica'],
+  ['a função dos carboidratos', 'principal fonte de energia do corpo, presente em arroz, pães, massas e frutas', 'nutrição básica'],
+  ['a função das fibras', 'auxílio ao funcionamento intestinal e ao controle da glicemia, presente em verduras, frutas e cereais integrais', 'nutrição básica'],
+  ['a vitamina C', 'vitamina que auxilia a imunidade e a absorção do ferro, encontrada em frutas cítricas', 'nutrição básica'],
+  ['o ferro', 'mineral essencial para a formação da hemoglobina, cuja falta causa anemia', 'nutrição básica'],
+  ['o cálcio', 'mineral fundamental para ossos e dentes, abundante no leite e derivados', 'nutrição básica'],
+  ['a desnutrição', 'condição causada pela ingestão insuficiente de nutrientes', 'saúde e nutrição'],
+  ['a obesidade infantil', 'excesso de gordura corporal em crianças, associado a alimentos ultraprocessados e sedentarismo', 'saúde e nutrição'],
+  ['os alimentos ultraprocessados', 'formulações industriais com muitos aditivos, como refrigerantes, salgadinhos e embutidos, cujo consumo deve ser evitado', 'Guia Alimentar'],
+  ['os alimentos in natura', 'alimentos obtidos diretamente de plantas ou animais, sem processamento, como frutas e verduras', 'Guia Alimentar'],
+  ['a agricultura familiar no PNAE', 'destinação de no mínimo 30% dos recursos do PNAE à compra de produtos da agricultura familiar', 'Lei nº 11.947/2009'],
+  ['o cardápio escolar', 'planejamento das refeições elaborado pelo nutricionista responsável técnico', 'PNAE'],
+  ['a restrição de doces no PNAE', 'limite à oferta de alimentos doces e preparações açucaradas na alimentação escolar', 'Resolução CD/FNDE'],
+  ['a proibição de bebidas açucaradas', 'vedação à oferta de refrigerantes e refrescos artificiais na alimentação escolar de crianças pequenas', 'Resolução CD/FNDE'],
+  ['a hidratação', 'ingestão adequada de água ao longo do dia, essencial às funções do organismo', 'nutrição básica'],
+  ['a intolerância à lactose', 'dificuldade de digerir o açúcar do leite, exigindo adaptações no cardápio', 'restrições alimentares'],
+  ['a doença celíaca', 'reação ao glúten que exige dieta sem trigo, centeio e cevada', 'restrições alimentares'],
+  ['a alergia alimentar', 'reação do sistema imunológico a determinado alimento, podendo ser grave', 'restrições alimentares'],
+  ['o aproveitamento integral dos alimentos', 'uso de cascas, talos e folhas comestíveis para reduzir desperdício e aumentar nutrientes', 'sustentabilidade'],
+  ['o desperdício de alimentos', 'perda de alimentos próprios para consumo, que deve ser evitada no preparo e na distribuição', 'sustentabilidade'],
+  ['a educação alimentar e nutricional', 'ações que promovem hábitos alimentares saudáveis no ambiente escolar', 'PNAE'],
+  ['o teste de aceitabilidade', 'avaliação da aceitação de preparações novas ou alteradas pelos alunos', 'PNAE'],
+];
+
+const HIGIENE_ALIMENTOS = [
+  ['as boas práticas de manipulação', 'conjunto de procedimentos que garantem a qualidade higiênico-sanitária dos alimentos', 'RDC ANVISA nº 216/2004'],
+  ['a contaminação cruzada', 'transferência de microrganismos de um alimento ou superfície para outro', 'higiene de alimentos'],
+  ['a zona de perigo de temperatura', 'faixa entre cerca de 5 °C e 60 °C em que os microrganismos se multiplicam rapidamente', 'higiene de alimentos'],
+  ['a refrigeração adequada', 'conservação de alimentos perecíveis a temperaturas de até 5 °C', 'higiene de alimentos'],
+  ['o cozimento seguro', 'aquecimento do alimento a pelo menos 70 °C em todas as suas partes para eliminar microrganismos', 'RDC ANVISA nº 216/2004'],
+  ['a higienização das mãos', 'lavagem com água e sabonete líquido antisséptico antes de manipular alimentos e após usar o banheiro', 'boas práticas'],
+  ['o uso de adornos', 'proibição de anéis, pulseiras e relógios durante a manipulação de alimentos', 'boas práticas'],
+  ['a touca e o uniforme', 'uso obrigatório de proteção para cabelos e uniforme limpo pelo manipulador de alimentos', 'boas práticas'],
+  ['o afastamento por doença', 'obrigação de afastar da manipulação quem apresenta feridas, diarreia ou sintomas de infecção', 'boas práticas'],
+  ['a higienização de hortifruti', 'lavagem e desinfecção de frutas, verduras e legumes consumidos crus, com solução clorada', 'boas práticas'],
+  ['a solução clorada', 'água com hipoclorito de sódio usada para desinfetar alimentos e superfícies', 'boas práticas'],
+  ['o armazenamento seco', 'guarda de alimentos não perecíveis em local ventilado, sobre estrados, longe de produtos de limpeza', 'boas práticas'],
+  ['o PEPS (primeiro que entra, primeiro que sai)', 'regra de usar primeiro os produtos com prazo de validade mais próximo do vencimento', 'estoque'],
+  ['a validade dos alimentos', 'prazo até o qual o alimento pode ser consumido com segurança, indicado no rótulo', 'rotulagem'],
+  ['a amostra de alimentos', 'porção de cada preparação guardada sob refrigeração por 72 horas para análise em caso de surto', 'alimentação escolar'],
+  ['as doenças transmitidas por alimentos (DTA)', 'doenças causadas pela ingestão de alimentos contaminados por microrganismos ou toxinas', 'saúde pública'],
+  ['a salmonela', 'bactéria associada a ovos e carnes malcozidas, causa comum de intoxicação alimentar', 'saúde pública'],
+  ['o descongelamento seguro', 'descongelar sob refrigeração ou no cozimento, nunca à temperatura ambiente', 'boas práticas'],
+  ['a limpeza da caixa d’água', 'higienização periódica, em geral a cada seis meses, para garantir a potabilidade da água', 'saneamento'],
+  ['o controle de pragas', 'medidas para impedir insetos e roedores, como telas, ralos fechados e dedetização programada', 'boas práticas'],
+  ['o lixo na cozinha', 'resíduos em recipientes com tampa e pedal, retirados com frequência para área externa', 'boas práticas'],
+  ['a separação de utensílios', 'uso de tábuas e facas diferentes para carnes cruas e alimentos prontos, evitando contaminação cruzada', 'boas práticas'],
+  ['o termômetro de alimentos', 'instrumento usado para verificar se o cozimento e a conservação atingiram temperaturas seguras', 'boas práticas'],
+  ['a prova de alimentos', 'provar com colher limpa, sem reutilizar o utensílio nem provar com as mãos', 'boas práticas'],
+  ['o recebimento de mercadorias', 'conferência de qualidade, validade, temperatura e integridade das embalagens na entrega', 'estoque'],
+  ['a ficha técnica de preparo', 'documento com ingredientes, quantidades e modo de preparo padronizado de cada receita', 'alimentação escolar'],
+];
+
+const TRANSITO = [
+  ['o CTB', 'Código de Trânsito Brasileiro, Lei nº 9.503/1997', 'CTB'],
+  ['a sinalização de regulamentação', 'placas, geralmente circulares e vermelhas, que indicam obrigações, proibições ou restrições', 'CTB'],
+  ['a placa de parada obrigatória', 'placa octogonal vermelha com a palavra PARE, que exige parada total do veículo', 'sinalização'],
+  ['a placa de dê a preferência', 'placa triangular invertida que indica a obrigação de ceder passagem', 'sinalização'],
+  ['a velocidade máxima em vias locais', 'limite de 30 km/h onde não houver sinalização regulamentadora', 'CTB, art. 61'],
+  ['a velocidade máxima em vias coletoras', 'limite de 40 km/h onde não houver sinalização regulamentadora', 'CTB, art. 61'],
+  ['a velocidade máxima em vias arteriais', 'limite de 60 km/h onde não houver sinalização regulamentadora', 'CTB, art. 61'],
+  ['a velocidade máxima em vias de trânsito rápido', 'limite de 80 km/h onde não houver sinalização regulamentadora', 'CTB, art. 61'],
+  ['a preferência do pedestre', 'prioridade de passagem do pedestre sobre os veículos, especialmente na faixa de travessia', 'CTB, art. 70'],
+  ['o cinto de segurança', 'equipamento de uso obrigatório para condutor e passageiros em todas as vias', 'CTB, art. 65'],
+  ['a cadeirinha infantil', 'dispositivo de retenção obrigatório para crianças menores de dez anos no banco traseiro', 'CTB, art. 64'],
+  ['a Lei Seca', 'tolerância zero ao álcool para condutores, com infração gravíssima ao dirigir sob sua influência', 'Lei nº 11.705/2008'],
+  ['a infração gravíssima', 'infração de maior gravidade, com multa multiplicada e sete pontos na CNH', 'CTB, art. 258'],
+  ['os pontos da infração leve', 'três pontos registrados na carteira do condutor', 'CTB, art. 259'],
+  ['os pontos da infração média', 'quatro pontos registrados na carteira do condutor', 'CTB, art. 259'],
+  ['os pontos da infração grave', 'cinco pontos registrados na carteira do condutor', 'CTB, art. 259'],
+  ['a CNH categoria B', 'habilitação para conduzir automóveis de passeio com até oito lugares além do condutor', 'CTB, art. 143'],
+  ['a CNH categoria A', 'habilitação para conduzir motocicletas e veículos de duas ou três rodas', 'CTB, art. 143'],
+  ['a direção defensiva', 'conjunto de técnicas para prevenir acidentes, antecipando riscos e erros dos outros', 'direção defensiva'],
+  ['a distância de segurança', 'espaço mantido em relação ao veículo da frente para reagir e frear com segurança', 'direção defensiva'],
+  ['a aquaplanagem', 'perda de contato dos pneus com o solo sobre lâmina de água, causando perda de controle', 'direção defensiva'],
+  ['o uso do celular ao volante', 'infração gravíssima quando o condutor segura ou manuseia o telefone celular', 'CTB, art. 252'],
+  ['o estacionamento em vaga de idoso', 'vaga reservada a pessoas com 60 anos ou mais, mediante credencial', 'Estatuto da Pessoa Idosa'],
+  ['a vaga para pessoa com deficiência', 'vaga reservada, sinalizada, cujo uso indevido é infração gravíssima', 'CTB, art. 181'],
+  ['a ultrapassagem pela direita', 'manobra proibida, salvo quando o veículo da frente sinaliza conversão à esquerda', 'CTB, art. 199'],
+  ['o socorro à vítima de acidente', 'dever de prestar ou providenciar socorro, cuja omissão é infração e pode ser crime', 'CTB, art. 176'],
+];
+
+const SEGURANCA_PUBLICA = [
+  ['o Estatuto Geral das Guardas Municipais', 'Lei nº 13.022/2014, que disciplina as guardas municipais em todo o país', 'Lei nº 13.022/2014'],
+  ['a missão das guardas municipais', 'proteção de bens, serviços, logradouros públicos municipais e instalações do município', 'CF, art. 144, §8º'],
+  ['os princípios das guardas municipais', 'proteção dos direitos humanos, preservação da vida, patrulhamento preventivo e uso progressivo da força', 'Lei nº 13.022/2014'],
+  ['o uso progressivo da força', 'emprego gradual e proporcional dos meios, começando pela verbalização', 'Lei nº 13.022/2014'],
+  ['a segurança pública como dever do Estado', 'dever do Estado e responsabilidade de todos, exercida para preservar a ordem pública e a incolumidade das pessoas e do patrimônio', 'CF, art. 144'],
+  ['os órgãos da segurança pública', 'polícias federal, rodoviária federal, civis, militares, corpos de bombeiros e polícias penais', 'CF, art. 144'],
+  ['a polícia militar', 'polícia ostensiva e de preservação da ordem pública dos estados', 'CF, art. 144'],
+  ['a polícia civil', 'polícia judiciária estadual, responsável pela investigação de infrações penais', 'CF, art. 144'],
+  ['os direitos humanos', 'direitos inerentes a todas as pessoas, como vida, liberdade e igualdade, sem distinção', 'Declaração Universal'],
+  ['a dignidade da pessoa humana', 'fundamento da República que reconhece o valor intrínseco de cada pessoa', 'CF, art. 1º'],
+  ['a presunção de inocência', 'ninguém será considerado culpado até o trânsito em julgado de sentença penal condenatória', 'CF, art. 5º'],
+  ['o direito ao silêncio', 'garantia de a pessoa presa permanecer calada, sem que isso a prejudique', 'CF, art. 5º'],
+  ['a prisão em flagrante', 'prisão de quem é surpreendido cometendo infração penal ou logo após cometê-la', 'CPP, art. 302'],
+  ['o abuso de autoridade', 'crime cometido por agente público que excede os poderes do cargo, disciplinado pela Lei nº 13.869/2019', 'Lei nº 13.869/2019'],
+  ['a abordagem policial', 'intervenção para verificação, que deve respeitar direitos e ser proporcional à situação', 'prática policial'],
+  ['o patrulhamento preventivo', 'presença ostensiva da guarda para inibir infrações e proteger o patrimônio público', 'Lei nº 13.022/2014'],
+  ['a mediação de conflitos', 'atuação para resolver conflitos de forma pacífica, princípio das guardas municipais', 'Lei nº 13.022/2014'],
+  ['o SUSP', 'Sistema Único de Segurança Pública, que integra os órgãos de segurança do país', 'Lei nº 13.675/2018'],
+  ['a legítima defesa', 'reação moderada a agressão injusta, atual ou iminente, a direito próprio ou de terceiro', 'Código Penal, art. 25'],
+  ['o estado de necessidade', 'prática de fato para salvar de perigo atual direito próprio ou alheio, quando não era razoável exigir outra conduta', 'Código Penal, art. 24'],
+  ['o crime de desacato', 'desrespeito a funcionário público no exercício da função ou em razão dela', 'Código Penal, art. 331'],
+  ['o crime de dano ao patrimônio público', 'destruir, inutilizar ou deteriorar bem público, com pena agravada', 'Código Penal, art. 163'],
+  ['a proteção do patrimônio escolar', 'atuação da guarda na segurança de escolas e no entorno, protegendo alunos e servidores', 'prática municipal'],
+  ['o registro de ocorrência', 'documento que formaliza fatos atendidos, com data, local, envolvidos e providências', 'prática policial'],
+  ['a ouvidoria e a corregedoria', 'órgãos de controle interno e externo da atuação das guardas municipais', 'Lei nº 13.022/2014'],
+  ['o porte de arma das guardas', 'autorizado conforme a lei, com formação e requisitos específicos, inclusive em municípios menores mediante convênio', 'Lei nº 13.022/2014'],
+];
+
+const REDACAO_OFICIAL = [
+  ['a impessoalidade na redação oficial', 'ausência de impressões pessoais, tratando os assuntos em nome do serviço público', 'Manual de Redação da Presidência'],
+  ['a clareza', 'qualidade de o texto ser compreendido imediatamente pelo leitor', 'redação oficial'],
+  ['a concisão', 'transmissão do máximo de informações com o mínimo de palavras', 'redação oficial'],
+  ['a formalidade', 'observância das normas de cortesia e do padrão culto da língua', 'redação oficial'],
+  ['a padronização', 'uso de formatos uniformes para os documentos oficiais', 'redação oficial'],
+  ['o ofício', 'comunicação oficial expedida por autoridade pública, hoje unificado com o aviso e o memorando', 'Manual de Redação da Presidência'],
+  ['o memorando', 'comunicação interna entre unidades administrativas do mesmo órgão', 'redação oficial'],
+  ['a portaria', 'ato administrativo que designa servidores, instaura sindicâncias ou regula serviços', 'atos administrativos'],
+  ['o decreto', 'ato do chefe do Poder Executivo que regulamenta leis ou dispõe sobre organização administrativa', 'atos administrativos'],
+  ['o requerimento', 'pedido formal dirigido a uma autoridade pública', 'redação oficial'],
+  ['a ata', 'registro resumido e fiel das ocorrências de uma reunião', 'redação oficial'],
+  ['o relatório', 'exposição ordenada de fatos, atividades ou resultados de um trabalho', 'redação oficial'],
+  ['o pronome de tratamento Vossa Excelência', 'tratamento dirigido às altas autoridades dos Poderes Executivo, Legislativo e Judiciário', 'redação oficial'],
+  ['o pronome de tratamento Vossa Senhoria', 'tratamento dirigido às demais autoridades e a particulares', 'redação oficial'],
+  ['o vocativo', 'invocação inicial do destinatário, como "Senhor Ministro,"', 'redação oficial'],
+  ['o fecho Atenciosamente', 'fecho usado para autoridades de hierarquia igual ou inferior', 'Manual de Redação da Presidência'],
+  ['o fecho Respeitosamente', 'fecho usado para autoridades de hierarquia superior à do remetente', 'Manual de Redação da Presidência'],
+  ['a ementa', 'resumo do assunto tratado no documento ou na norma', 'redação oficial'],
+  ['o protocolo', 'setor ou procedimento de registro, controle e tramitação de documentos', 'gestão documental'],
+  ['o processo administrativo', 'conjunto ordenado de documentos sobre um assunto, com numeração e tramitação controladas', 'gestão documental'],
+  ['a numeração de folhas', 'paginação sequencial das folhas do processo, rubricada pelo servidor', 'gestão documental'],
+  ['o despacho', 'decisão ou encaminhamento dado pela autoridade em um processo', 'atos administrativos'],
+  ['o parecer', 'manifestação técnica ou jurídica sobre determinado assunto', 'atos administrativos'],
+  ['a certidão', 'documento que atesta fato constante de registros públicos', 'redação oficial'],
+  ['o atestado', 'declaração de fato presenciado ou conhecido pelo signatário', 'redação oficial'],
+  ['a assinatura digital', 'mecanismo eletrônico que garante autenticidade e integridade de documento digital', 'Lei nº 14.063/2020'],
+];
+
+const ARQUIVOLOGIA_ATENDIMENTO = [
+  ['o arquivo corrente', 'conjunto de documentos em uso frequente pela administração', 'arquivologia'],
+  ['o arquivo intermediário', 'documentos de uso pouco frequente, aguardando destinação final', 'arquivologia'],
+  ['o arquivo permanente', 'documentos de valor histórico que devem ser preservados definitivamente', 'arquivologia'],
+  ['a tabela de temporalidade', 'instrumento que define prazos de guarda e a destinação dos documentos', 'arquivologia'],
+  ['a eliminação de documentos', 'destruição autorizada de documentos sem valor permanente, após avaliação', 'arquivologia'],
+  ['a classificação arquivística', 'organização dos documentos segundo funções e atividades do órgão', 'arquivologia'],
+  ['o princípio da proveniência', 'manutenção dos documentos agrupados pelo órgão ou pessoa que os produziu', 'arquivologia'],
+  ['a digitalização de documentos', 'conversão de documentos físicos em imagens digitais com valor legal, conforme o Decreto nº 10.278/2020', 'gestão documental'],
+  ['o atendimento ao público', 'recepção e orientação do cidadão com cortesia, clareza e eficiência', 'atendimento'],
+  ['a empatia no atendimento', 'capacidade de compreender a necessidade e o sentimento do cidadão atendido', 'atendimento'],
+  ['a escuta ativa', 'ouvir com atenção, sem interromper, confirmando a compreensão do pedido', 'atendimento'],
+  ['a Carta de Serviços', 'documento que informa serviços, prazos e padrões de atendimento ao usuário', 'Lei nº 13.460/2017'],
+  ['a Lei de Defesa do Usuário', 'Lei nº 13.460/2017, que protege os direitos do usuário de serviços públicos', 'Lei nº 13.460/2017'],
+  ['a ouvidoria', 'canal de recebimento de reclamações, denúncias, sugestões e elogios dos usuários', 'Lei nº 13.460/2017'],
+  ['o sigilo no atendimento', 'dever de proteger informações pessoais do cidadão, conforme a LGPD', 'LGPD'],
+  ['a LGPD', 'Lei Geral de Proteção de Dados Pessoais, Lei nº 13.709/2018', 'LGPD'],
+  ['a prioridade de atendimento', 'atendimento preferencial a idosos, gestantes, pessoas com deficiência e com criança de colo', 'Lei nº 10.048/2000'],
+  ['a acessibilidade', 'condições para uso autônomo e seguro de espaços e serviços por pessoas com deficiência', 'Lei nº 13.146/2015'],
+  ['a Lei de Acesso à Informação', 'Lei nº 12.527/2011, que garante acesso a informações públicas', 'LAI'],
+  ['a transparência ativa', 'divulgação espontânea de informações de interesse público, sem necessidade de pedido', 'LAI'],
+  ['o prazo de resposta da LAI', 'vinte dias, prorrogáveis por mais dez mediante justificativa', 'LAI'],
+  ['o agendamento de atendimento', 'organização de horários para reduzir filas e esperas', 'atendimento'],
+  ['a gestão de filas', 'organização da ordem de atendimento, respeitadas as prioridades legais', 'atendimento'],
+  ['o registro do atendimento', 'anotação do pedido e das providências, para controle e continuidade', 'atendimento'],
+  ['a linguagem simples', 'comunicação clara e direta com o cidadão, evitando jargões', 'atendimento'],
+  ['o feedback ao cidadão', 'retorno sobre o andamento e o resultado da solicitação apresentada', 'atendimento'],
+];
+
+const SUS_SAUDE = [
+  ['o SUS', 'Sistema Único de Saúde, conjunto de ações e serviços públicos de saúde no Brasil', 'CF, art. 198'],
+  ['a universalidade', 'acesso de todas as pessoas às ações e serviços de saúde, sem distinção', 'Lei nº 8.080/1990'],
+  ['a integralidade', 'atendimento completo, da prevenção ao tratamento e à reabilitação', 'Lei nº 8.080/1990'],
+  ['a equidade', 'tratamento desigual para reduzir desigualdades, oferecendo mais a quem mais precisa', 'princípios do SUS'],
+  ['a descentralização', 'distribuição das responsabilidades de saúde entre União, estados e municípios', 'Lei nº 8.080/1990'],
+  ['a participação da comunidade', 'controle social exercido por conselhos e conferências de saúde', 'Lei nº 8.142/1990'],
+  ['o conselho de saúde', 'órgão colegiado, deliberativo, com representantes do governo, prestadores, profissionais e usuários', 'Lei nº 8.142/1990'],
+  ['a atenção primária à saúde', 'porta de entrada preferencial do SUS, com ações de promoção, prevenção e cuidado contínuo', 'PNAB'],
+  ['a Estratégia Saúde da Família', 'modelo de atenção primária com equipes responsáveis por uma população de um território definido', 'PNAB'],
+  ['o agente comunitário de saúde', 'profissional que atua no território, com visitas domiciliares e ações de prevenção', 'Lei nº 11.350/2006'],
+  ['o agente de combate às endemias', 'profissional que atua no controle de doenças transmitidas por vetores, como a dengue', 'Lei nº 11.350/2006'],
+  ['a visita domiciliar', 'ida do profissional à casa da família para acompanhamento, orientação e identificação de riscos', 'atenção primária'],
+  ['o território adscrito', 'área geográfica sob responsabilidade de uma equipe de saúde da família', 'PNAB'],
+  ['a vigilância epidemiológica', 'coleta e análise de dados sobre doenças para orientar ações de controle', 'Lei nº 8.080/1990'],
+  ['a notificação compulsória', 'comunicação obrigatória de doenças e agravos à autoridade sanitária', 'vigilância em saúde'],
+  ['a vigilância sanitária', 'fiscalização de produtos, serviços e ambientes que afetam a saúde', 'Lei nº 8.080/1990'],
+  ['o calendário vacinal', 'cronograma de vacinas recomendadas por faixa etária pelo Programa Nacional de Imunizações', 'PNI'],
+  ['a caderneta de vacinação', 'registro das vacinas recebidas, importante para o acompanhamento da criança', 'PNI'],
+  ['a dengue', 'doença viral transmitida pelo mosquito Aedes aegypti, prevenida eliminando criadouros', 'endemias'],
+  ['a tuberculose', 'doença infecciosa transmitida pelo ar, com tosse persistente como sintoma principal', 'doenças transmissíveis'],
+  ['a hanseníase', 'doença infecciosa crônica que afeta pele e nervos, com tratamento gratuito e cura', 'doenças transmissíveis'],
+  ['a hipertensão arterial', 'pressão alta persistente, fator de risco para infarto e AVC', 'doenças crônicas'],
+  ['o diabetes mellitus', 'doença caracterizada por glicose elevada no sangue', 'doenças crônicas'],
+  ['o pré-natal', 'acompanhamento da gestante durante a gravidez para proteger mãe e bebê', 'saúde da mulher'],
+  ['o aleitamento materno exclusivo', 'alimentação só com leite materno até os seis meses de idade', 'saúde da criança'],
+  ['o saneamento básico', 'conjunto de água tratada, esgoto, limpeza urbana e drenagem, essencial à saúde', 'Lei nº 11.445/2007'],
+];
+
+const EPIDEMIOLOGIA = [
+  ['a incidência', 'número de casos novos de uma doença em determinado período', 'epidemiologia'],
+  ['a prevalência', 'número total de casos existentes de uma doença em determinado momento', 'epidemiologia'],
+  ['a mortalidade', 'número de óbitos por determinada causa em uma população', 'epidemiologia'],
+  ['a letalidade', 'proporção de óbitos entre os casos de uma doença', 'epidemiologia'],
+  ['a endemia', 'presença constante de uma doença em determinada região', 'epidemiologia'],
+  ['a epidemia', 'aumento súbito e acima do esperado de casos de uma doença', 'epidemiologia'],
+  ['a pandemia', 'epidemia espalhada por vários países ou continentes', 'epidemiologia'],
+  ['o surto', 'aumento localizado de casos, em área restrita como uma escola ou bairro', 'epidemiologia'],
+  ['o agente etiológico', 'microrganismo ou fator causador de uma doença', 'epidemiologia'],
+  ['o vetor', 'organismo, como mosquito, que transmite o agente de uma doença', 'epidemiologia'],
+  ['o hospedeiro', 'organismo que abriga o agente causador da doença', 'epidemiologia'],
+  ['o período de incubação', 'tempo entre a infecção e o aparecimento dos sintomas', 'epidemiologia'],
+  ['a imunidade de rebanho', 'proteção indireta quando grande parte da população está imune', 'epidemiologia'],
+  ['a vacina', 'preparação que estimula o sistema imunológico a produzir defesa contra uma doença', 'imunização'],
+  ['a cadeia de frio', 'conjunto de equipamentos e procedimentos que mantêm as vacinas na temperatura adequada', 'imunização'],
+  ['o bloqueio vacinal', 'vacinação rápida ao redor de um caso para interromper a transmissão', 'vigilância em saúde'],
+  ['a busca ativa', 'procura de casos e contatos na comunidade, em vez de esperar a demanda espontânea', 'vigilância em saúde'],
+  ['o isolamento', 'separação de pessoa doente para evitar a transmissão', 'controle de doenças'],
+  ['a quarentena', 'restrição de pessoas expostas, ainda sem sintomas, pelo período de incubação', 'controle de doenças'],
+  ['a desinfecção', 'eliminação de microrganismos de superfícies e objetos', 'controle de doenças'],
+  ['a esterilização', 'eliminação completa de todas as formas de vida microbiana', 'controle de doenças'],
+  ['o EPI na saúde', 'equipamento de proteção individual, como luvas e máscaras, usado pelo profissional', 'biossegurança'],
+  ['a higienização das mãos na saúde', 'medida mais simples e eficaz para prevenir infecções relacionadas à assistência', 'biossegurança'],
+  ['os determinantes sociais da saúde', 'condições de moradia, renda, educação e trabalho que influenciam a saúde', 'saúde coletiva'],
+  ['o mapeamento de risco', 'identificação de áreas e grupos mais vulneráveis a agravos de saúde', 'vigilância em saúde'],
+  ['o SINAN', 'Sistema de Informação de Agravos de Notificação, que registra doenças de notificação compulsória', 'sistemas de informação'],
+];
+
+const SEGURANCA_TRABALHO = [
+  ['o EPI', 'equipamento de proteção individual, fornecido gratuitamente pelo empregador', 'NR-6'],
+  ['o EPC', 'equipamento de proteção coletiva, como grades, exaustores e sinalização', 'segurança do trabalho'],
+  ['a CIPA', 'Comissão Interna de Prevenção de Acidentes e de Assédio', 'NR-5'],
+  ['o SESMT', 'Serviço Especializado em Engenharia de Segurança e em Medicina do Trabalho', 'NR-4'],
+  ['o acidente de trabalho', 'ocorrência que provoca lesão ou doença no exercício do trabalho', 'Lei nº 8.213/1991'],
+  ['a CAT', 'Comunicação de Acidente de Trabalho, emitida até o primeiro dia útil seguinte', 'Lei nº 8.213/1991'],
+  ['o mapa de riscos', 'representação gráfica dos riscos existentes no ambiente de trabalho', 'NR-5'],
+  ['os riscos físicos', 'ruído, calor, vibrações e radiações presentes no ambiente', 'higiene ocupacional'],
+  ['os riscos químicos', 'poeiras, fumos, gases e produtos químicos', 'higiene ocupacional'],
+  ['os riscos biológicos', 'vírus, bactérias, fungos e outros microrganismos', 'higiene ocupacional'],
+  ['os riscos ergonômicos', 'postura inadequada, esforço repetitivo e levantamento de peso', 'NR-17'],
+  ['a ergonomia', 'adaptação das condições de trabalho às características do trabalhador', 'NR-17'],
+  ['o trabalho em altura', 'atividade executada acima de dois metros do nível inferior, com risco de queda', 'NR-35'],
+  ['o cinto de segurança tipo paraquedista', 'EPI obrigatório para trabalhos em altura com risco de queda', 'NR-35'],
+  ['a insalubridade', 'exposição a agentes nocivos à saúde acima dos limites de tolerância', 'CLT, art. 189'],
+  ['a periculosidade', 'exposição a inflamáveis, explosivos, energia elétrica ou violência, com adicional de 30%', 'CLT, art. 193'],
+  ['o adicional de insalubridade', 'percentual de 10%, 20% ou 40% conforme o grau de exposição', 'CLT, art. 192'],
+  ['o exame admissional', 'avaliação médica realizada antes do início das atividades do trabalhador', 'NR-7'],
+  ['o PCMSO', 'Programa de Controle Médico de Saúde Ocupacional', 'NR-7'],
+  ['o PGR', 'Programa de Gerenciamento de Riscos ocupacionais', 'NR-1'],
+  ['a sinalização de segurança', 'placas e cores que alertam sobre riscos e orientam condutas', 'NR-26'],
+  ['a cor vermelha na sinalização', 'identifica equipamentos de combate a incêndio e proibições', 'NR-26'],
+  ['a cor amarela na sinalização', 'indica cuidado e atenção, como em degraus e partes móveis', 'NR-26'],
+  ['o extintor de incêndio', 'equipamento portátil para combater princípios de incêndio', 'NR-23'],
+  ['a rota de fuga', 'caminho sinalizado para saída rápida em caso de emergência', 'NR-23'],
+  ['os primeiros socorros', 'cuidados imediatos prestados à vítima até a chegada de ajuda especializada', 'NR-7'],
+];
+
+const LIMPEZA_CONSERVACAO = [
+  ['a limpeza concorrente', 'limpeza diária realizada enquanto o ambiente está em uso', 'limpeza profissional'],
+  ['a limpeza terminal', 'limpeza completa e minuciosa após a desocupação ou em períodos programados', 'limpeza profissional'],
+  ['o detergente', 'produto que remove sujeiras e gorduras das superfícies', 'produtos de limpeza'],
+  ['o desinfetante', 'produto que elimina microrganismos de superfícies', 'produtos de limpeza'],
+  ['a diluição de produtos', 'mistura do produto concentrado com água nas proporções indicadas pelo fabricante', 'produtos de limpeza'],
+  ['a FISPQ', 'Ficha de Informações de Segurança de Produtos Químicos, hoje chamada FDS', 'segurança química'],
+  ['a mistura de produtos de limpeza', 'prática proibida, pois pode gerar gases tóxicos, como ao misturar água sanitária com ácidos', 'segurança química'],
+  ['o hipoclorito de sódio', 'princípio ativo da água sanitária, usado para desinfecção', 'produtos de limpeza'],
+  ['a coleta seletiva', 'separação dos resíduos por tipo, como papel, plástico, vidro e metal', 'resíduos sólidos'],
+  ['a cor azul na coleta seletiva', 'identifica recipientes destinados a papel e papelão', 'CONAMA nº 275/2001'],
+  ['a cor vermelha na coleta seletiva', 'identifica recipientes destinados a plásticos', 'CONAMA nº 275/2001'],
+  ['a cor verde na coleta seletiva', 'identifica recipientes destinados a vidros', 'CONAMA nº 275/2001'],
+  ['a cor amarela na coleta seletiva', 'identifica recipientes destinados a metais', 'CONAMA nº 275/2001'],
+  ['a cor marrom na coleta seletiva', 'identifica recipientes destinados a resíduos orgânicos', 'CONAMA nº 275/2001'],
+  ['os resíduos de serviços de saúde', 'lixo hospitalar que exige manejo, acondicionamento e destinação especiais', 'RDC ANVISA nº 222/2018'],
+  ['o saco branco leitoso', 'embalagem para resíduos infectantes de serviços de saúde', 'RDC ANVISA nº 222/2018'],
+  ['a caixa de perfurocortantes', 'recipiente rígido para agulhas e materiais cortantes contaminados', 'RDC ANVISA nº 222/2018'],
+  ['a conservação de pisos', 'limpeza e tratamento adequados ao tipo de piso, evitando produtos abrasivos indevidos', 'conservação predial'],
+  ['a manutenção preventiva', 'inspeções e reparos programados para evitar falhas e danos maiores', 'conservação predial'],
+  ['a manutenção corretiva', 'reparo realizado após a ocorrência de defeito ou quebra', 'conservação predial'],
+  ['o uso racional da água', 'práticas para economizar água na limpeza, como balde em vez de mangueira aberta', 'sustentabilidade'],
+  ['a economia de energia', 'desligar luzes e equipamentos sem uso e aproveitar a iluminação natural', 'sustentabilidade'],
+  ['o cronograma de limpeza', 'planejamento de tarefas, frequências e responsáveis pela limpeza dos ambientes', 'organização do trabalho'],
+  ['o checklist de limpeza', 'lista de verificação das tarefas executadas em cada ambiente', 'organização do trabalho'],
+  ['a limpeza de banheiros', 'higienização frequente com desinfecção de vasos, pias e maçanetas, usando luvas', 'limpeza profissional'],
+  ['o descarte de lâmpadas fluorescentes', 'destinação especial por conterem mercúrio, sem quebrar as lâmpadas', 'resíduos perigosos'],
+];
+
+export default function cargos(h) {
+  return [
+    ...buildSubject(h, 'Pedagogia', PEDAGOGIA),
+    ...buildSubject(h, 'Legislação Educacional', LEGISLACAO_EDUCACIONAL),
+    ...buildSubject(h, 'Nutrição e Segurança Alimentar', NUTRICAO_ALIMENTAR),
+    ...buildSubject(h, 'Higiene e Manipulação de Alimentos', HIGIENE_ALIMENTOS),
+    ...buildSubject(h, 'Legislação de Trânsito', TRANSITO),
+    ...buildSubject(h, 'Segurança Pública e Direitos Humanos', SEGURANCA_PUBLICA),
+    ...buildSubject(h, 'Redação Oficial', REDACAO_OFICIAL),
+    ...buildSubject(h, 'Arquivologia e Atendimento ao Público', ARQUIVOLOGIA_ATENDIMENTO),
+    ...buildSubject(h, 'SUS e Saúde Coletiva', SUS_SAUDE),
+    ...buildSubject(h, 'Epidemiologia Básica', EPIDEMIOLOGIA),
+    ...buildSubject(h, 'Segurança do Trabalho', SEGURANCA_TRABALHO),
+    ...buildSubject(h, 'Limpeza e Conservação', LIMPEZA_CONSERVACAO),
+  ];
+}
