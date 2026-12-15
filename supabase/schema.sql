@@ -4,6 +4,8 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default 'Participante',
+  avatar_url text,
+  show_in_ranking boolean not null default true,
   created_at timestamptz not null default now()
 );
 
@@ -15,7 +17,7 @@ create table if not exists public.attempts (
   level text not null check (level in ('Ensino Médio', 'Ensino Superior')),
   answers jsonb not null default '[]'::jsonb,
   correct integer not null check (correct between 0 and 60),
-  total integer not null default 60 check (total = 60),
+  total integer not null default 60 check (total between 1 and 60),
   percent integer not null check (percent between 0 and 100),
   points integer not null check (points >= 0),
   created_at timestamptz not null default now()
@@ -67,6 +69,7 @@ create or replace function public.get_public_leaderboard()
 returns table (
   user_id uuid,
   name text,
+  avatar_url text,
   attempts_count bigint,
   avg_percent integer,
   points bigint
@@ -79,12 +82,14 @@ as $$
   select
     p.id as user_id,
     p.display_name as name,
+    p.avatar_url as avatar_url,
     count(a.id) as attempts_count,
     coalesce(round(avg(a.percent))::integer, 0) as avg_percent,
     coalesce(sum(a.points), 0)::bigint as points
   from public.profiles p
-  left join public.attempts a on a.user_id = p.id
-  group by p.id, p.display_name
+  join public.attempts a on a.user_id = p.id
+  where coalesce(p.show_in_ranking, true)
+  group by p.id, p.display_name, p.avatar_url
   order by coalesce(round(avg(a.percent))::integer, 0) desc,
            coalesce(sum(a.points), 0) desc,
            p.display_name asc

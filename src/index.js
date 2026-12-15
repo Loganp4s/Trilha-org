@@ -187,17 +187,17 @@ async function handleApi(request, env) {
 
   if (path === "/api/attempts" && request.method === "POST") {
     const payload = await readJson(request);
-    if (!payload || !payload.exam_id || !payload.exam_title || !Array.isArray(payload.answers) || payload.answers.length !== 60) {
+    if (!payload || !payload.exam_id || !payload.exam_title || !Array.isArray(payload.answers) || payload.answers.length < 5 || payload.answers.length > 60) {
       return json({ error: "invalid_attempt" }, 400);
     }
     try {
       const access = await userAccess(env, user.id);
       if (!access.canStartExam) return json({ error: "payment_required" }, 403);
       const correct = Number(payload.correct);
-      const total = 60;
+      const total = payload.answers.length;
       const percent = Number(payload.percent);
       const points = Number(payload.points);
-      if (!Number.isInteger(correct) || correct < 0 || correct > 60 || percent !== Math.round(correct / 60 * 100) || points !== correct * 10) {
+      if (!Number.isInteger(correct) || correct < 0 || correct > total || percent !== Math.round(correct / total * 100) || points !== correct * 10) {
         return json({ error: "invalid_result" }, 400);
       }
       await db(env, "attempts", {
