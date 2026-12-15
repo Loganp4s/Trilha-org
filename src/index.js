@@ -185,16 +185,49 @@ async function handleApi(request, env) {
     }
   }
 
+
+  if (path === "/api/admin/stats" && request.method === "GET") {
+    if ((user.email || "").toLowerCase() !== "loganpenalva123@gmail.com") {
+      return json({ error: "forbidden" }, 403);
+    }
+    try {
+      const [profiles, attempts, entitlements, orders] = await Promise.all([
+        db(env, "profiles?select=id,created_at"),
+        db(env, "attempts?select=id,created_at"),
+        db(env, "access_entitlements?select=active,source"),
+        db(env, "billing_orders?select=status,amount_cents,created_at&order=created_at.desc&limit=200")
+      ]);
+      const today = new Date().toDateString();
+      const paid = orders.filter(o => o.status === "paid");
+      return json({
+        users: profiles.length,
+        attempts: attempts.length,
+        attemptsToday: attempts.filter(a => new Date(a.created_at).toDateString() === today).length,
+        gifts: entitlements.filter(e => e.active && e.source === "gift").length,
+        activeAccess: entitlements.filter(e => e.active).length,
+        paidOrders: paid.length,
+        pendingOrders: orders.filter(o => o.status === "pending").length,
+        revenueCents: paid.reduce((s, o) => s + (o.amount_cents || 0), 0),
+        recentOrders: orders.slice(0, 10)
+      });
+    } catch (error) {
+      console.error("Trilha admin stats failed:", error?.message || error);
+      return json({ error: "admin_stats_failed" }, 500);
+    }
+  }
+
   if (path === "/api/attempts" && request.method === "POST") {
     const payload = await readJson(request);
-    if (!payload || !payload.exam_id || !payload.exam_title || !Array.isArray(payload.answers) || payload.answers.length < 5 || payload.answers.length > 60) {
+    const rawChoices = Array.isArray(payload?.answers) ? payload.answers : payload?.answers?.choices;
+    const rawIds = Array.isArray(payload?.answers?.questionIds) ? payload.answers.questionIds : [];
+    if (!payload || !payload.exam_id || !payload.exam_title || !Array.isArray(rawChoices) || rawChoices.length < 1 || rawChoices.length > 60) {
       return json({ error: "invalid_attempt" }, 400);
     }
     try {
       const access = await userAccess(env, user.id);
       if (!access.canStartExam) return json({ error: "payment_required" }, 403);
       const correct = Number(payload.correct);
-      const total = payload.answers.length;
+      const total = rawChoices.length;
       const percent = Number(payload.percent);
       const points = Number(payload.points);
       if (!Number.isInteger(correct) || correct < 0 || correct > total || percent !== Math.round(correct / total * 100) || points !== correct * 10) {
@@ -206,7 +239,10 @@ async function handleApi(request, env) {
           user_id: user.id, exam_id: String(payload.exam_id).slice(0, 120),
           exam_title: String(payload.exam_title).slice(0, 200),
           level: payload.level === "Ensino Superior" ? "Ensino Superior" : "Ensino Médio",
-          answers: payload.answers.map(value => Number.isInteger(value) && value >= -1 && value <= 4 ? value : -1),
+          answers: {
+            choices: rawChoices.map(value => Number.isInteger(value) && value >= -1 && value <= 4 ? value : -1),
+            questionIds: rawChoices.map((_, i) => typeof rawIds[i] === "string" ? rawIds[i].slice(0, 40) : null)
+          },
           correct, total, percent, points
         }
       });
