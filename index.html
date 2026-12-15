@@ -309,6 +309,32 @@ input[type=text],input[type=email],input[type=password]{width:100%;min-height:48
 .profile-avatar{width:96px;height:96px;margin:0 auto}
 .toggle-row{display:flex;justify-content:space-between;gap:14px;align-items:center}
 </style>
+
+<style>
+/* Correcao overflow horizontal: simulados e ranking */
+.main-area,.content,.panel,.card,.category-card,.cargo-card,.exam-card,.rank-row,.quiz-main,.question-nav{min-width:0!important;max-width:100%}
+.category-grid,.cargo-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.exam-grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))!important}
+.category-card,.cargo-card,.exam-card{overflow:hidden;overflow-wrap:break-word}
+.category-card h3,.cargo-card h3,.exam-card h3{overflow-wrap:break-word}
+.level-tabs,.tabs{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.level-tabs::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+.level-tabs button,.tabs button{flex:1 1 0;min-width:0;white-space:nowrap}
+.rank-row{grid-template-columns:40px minmax(0,1fr) auto!important}
+.rank-person{min-width:0!important;overflow:hidden}
+.rank-person>div{min-width:0}
+.rank-points,.rank-score{white-space:nowrap;text-align:right}
+.chips,.subject-chips{display:flex;flex-wrap:wrap;max-width:100%}
+table{display:block;overflow-x:auto;max-width:100%}
+.intro-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0}
+.intro-row>div{min-width:0}
+@media(max-width:760px){
+ .category-grid,.cargo-grid{gap:10px!important}
+ .category-card,.cargo-card{padding:14px!important}
+ .category-card h3,.cargo-card h3{font-size:17px}
+}
+</style>
 </head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
 
 const SUPABASE_URL='https://prvsutyicrawtzqjsega.supabase.co';
