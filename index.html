@@ -352,6 +352,31 @@ body{background:linear-gradient(180deg,#f3efe6 0,#f8f5ee 340px)!important;color:
 .option.chosen .option-letter{background:#14b981!important;color:#fff}
 ::selection{background:#bdeeda}
 </style>
+
+<style>
+body.dark{background:linear-gradient(180deg,#06101f 0,#0a1a38 340px)!important;color:#e6eefb}
+body.dark .panel,body.dark .card,body.dark .stat-card,body.dark .exam-card,body.dark .category-card,body.dark .cargo-card,body.dark .question-card,body.dark .rank-row,body.dark .landing-card{background:#10233f!important;border-color:#1d3a5f!important;color:#e6eefb}
+body.dark h1,body.dark h2,body.dark h3,body.dark .brand{color:#f2f7ff!important}
+body.dark .muted,body.dark p{color:#a9bcd8}
+body.dark .option{background:#10233f!important;border-color:#24466e!important;color:#dbe7f7}
+body.dark .option.chosen{background:#0c3a2c!important;border-color:#14b981!important}
+body.dark .option-letter{background:#1d3a5f!important;color:#cfe2ff}
+body.dark .topbar{background:rgba(8,20,38,.9)!important;border-bottom-color:#1d3a5f!important}
+body.dark .bottom-nav{background:rgba(8,20,38,.94)!important;border-top-color:#1d3a5f!important}
+body.dark .bottom-nav button{color:#8fb3e8}
+body.dark .bottom-nav button.active{background:#0c3a2c;color:#7ef0c9!important}
+body.dark input[type=text],body.dark input[type=email],body.dark input[type=password]{background:#0c1e36;color:#e6eefb;border-color:#24466e!important}
+body.dark .btn.outline{background:#10233f;color:#dbe7f7;border-color:#24466e!important}
+body.dark .question-dots button{background:#10233f;border-color:#24466e;color:#dbe7f7}
+body.dark .question-dots button.done{background:#0c3a2c;color:#7ef0c9}
+body.dark .question-dots button.current{background:#f5a623;border-color:#f5a623;color:#231300}
+body.dark .trilha-dialog{background:#10233f}
+body.dark .trilha-dialog h3{color:#f2f7ff}
+body.dark .trilha-dialog p{color:#a9bcd8}
+body.dark .trilha-dialog .td-cancel{background:#1d3a5f;color:#dbe7f7}
+body.dark .landing-hero p{color:#a9bcd8}
+.confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9998}
+</style>
 </head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
 
 const SUPABASE_URL='https://prvsutyicrawtzqjsega.supabase.co';
@@ -563,7 +588,7 @@ async function finish(){
  last={id:String(Date.now()),user:user.email,name:user.name,examId:exam.id,examTitle:exam.title,level:exam.level,date:new Date().toISOString(),answers:[...answers],correct,total,percent:Math.round(correct/total*100),points:correct*10};
  try{
   await apiFetch('/api/attempts',{method:'POST',body:JSON.stringify({exam_id:exam.id,exam_title:exam.title,level:exam.level,answers:{choices:[...answers],questionIds:exam.questions.map(q=>q.id)},correct,total,percent:last.percent,points:last.points})});
-  clearProgress();await loadAttempts();await refreshAccess();setScreen('result');
+  clearProgress();await loadAttempts();await refreshAccess();setScreen('result');if(last.percent>=70)setTimeout(confetti,350);
  }catch(error){finishing=false;alert(error.message);}
 }
 function reviewItem(q,i,chosen){let ok=chosen===q.answer;return `<div class="review-item ${ok?'correct':'incorrect'}"><button class="review-toggle" data-review="${i}"><span class="review-status">${ok?'✓':'×'}</span><span class="review-title"><b>Questão ${i+1}</b><small>${esc(q.subject)} · ${ok?'Você acertou':'Você errou'}</small></span><span class="review-answer">${chosen<0?'Em branco':`Sua resposta: ${letters[chosen]}`} · Gabarito: ${letters[q.answer]}</span><span>›</span></button><div class="review-content" id="review-${i}" hidden><p>${esc(q.statement)}</p><div class="review-options">${q.options.map((o,j)=>`<div class="${j===q.answer?'right-answer':''} ${j===chosen&&chosen!==q.answer?'wrong-answer':''}"><b>${letters[j]}</b><span>${o}</span>${j===q.answer?'✓':''}</div>`).join('')}</div><div class="explanation"><b>Entenda a resposta</b><p>${q.explanation}</p></div><span class="origin-tag">${q.origin||'Questão autoral'} · ${q.difficulty}</span></div></div>`}
@@ -572,7 +597,7 @@ function resultView(){
  exam.questions.forEach((q,i)=>{bySubject[q.subject]=bySubject[q.subject]||{correct:0,total:0};bySubject[q.subject].total++;if(last.answers[i]===q.answer)bySubject[q.subject].correct++;});
  const breakdown=Object.entries(bySubject).sort((a,b)=>(a[1].correct/a[1].total)-(b[1].correct/b[1].total));
  return `${accessBanner()}
- <div class="result-banner"><div class="result-badge">🏆</div><div><span class="eyebrow pale">SIMULADO CONCLUÍDO</span><h2>Você chegou até o fim. Parabéns!</h2><p>${esc(last.examTitle)} · ${new Date(last.date).toLocaleString('pt-BR')}</p></div><div class="result-percent"><strong>${last.percent}%</strong><span>de aproveitamento</span></div></div>
+ <div class="result-banner"><div class="result-badge">🏆</div><div><span class="eyebrow pale">SIMULADO CONCLUÍDO</span><h2>${last.percent>=90?'Você tá voando! 🚀':last.percent>=70?'Mandou muito bem! 🎉':last.percent>=50?'Quase lá — revisa os erros e volta.':'Cada erro é um degrau. Revisa e tenta de novo.'}</h2><p>${esc(last.examTitle)} · ${new Date(last.date).toLocaleString('pt-BR')}</p></div><div class="result-percent"><strong>${last.percent}%</strong><span>de aproveitamento</span></div></div>
  <div class="result-stats">${stat('✓','Acertos',last.correct,'Respostas corretas')}${stat('×','Erros',last.total-last.correct,'Pontos para revisar')}${stat('▤','Questões',last.total,'Total da prova')}${stat('🏅','Pontuação',last.points,'Pontos conquistados')}</div>
  <section class="panel" style="margin-top:16px"><div class="panel-head"><div><h3>Desempenho por matéria</h3><p>Comece a revisão pelas matérias com menor aproveitamento.</p></div></div>
  <div class="breakdown">${breakdown.map(([s,v])=>`<div class="breakdown-row"><b>${esc(s)}</b><div class="breakdown-track"><i style="width:${Math.round(v.correct/v.total*100)}%"></i></div><span>${v.correct}/${v.total} · ${Math.round(v.correct/v.total*100)}%</span></div>`).join('')}</div></section>
@@ -615,6 +640,8 @@ function profileView(){
   <div class="profile-line"><span>Melhor aproveitamento</span><b>${mine().length?Math.max(...mine().map(a=>a.percent)):0}%</b></div>
   <div class="profile-line"><span>Pontos acumulados</span><b>${mine().reduce((s,a)=>s+a.points,0)}</b></div>
   <div class="profile-line"><span>Status no ranking</span><b>${user.showInRanking?'Visível':'Oculto'}</b></div>
+  <div class="toggle-row" style="margin-top:16px"><div><b>🌙 Modo escuro</b><p>Tema navy pra estudar à noite sem forçar a vista.</p></div>
+  <label class="switch"><input type="checkbox" id="darkToggle" ${document.body.classList.contains('dark')?'checked':''}><i></i></label></div>
   <button class="btn outline full" id="resetAttempts" style="margin-top:16px;color:#c0392b;border-color:#e8b4ae">↺ Resetar minhas provas e pontos</button>
   <p class="muted" style="font-size:12px;margin-top:8px">Apaga seu histórico de provas, pontos e posição no ranking. Seu acesso continua o mesmo. Não tem volta.</p>
   <div class="privacy-note">ⓘ Sua conta é protegida pelo Supabase. Sua foto só aparece no ranking se você deixar a opção ativada.</div>
@@ -882,5 +909,29 @@ const nativeAlert=window.alert.bind(window);
 window.alert=message=>{showDialog({message:String(message)})};
 function showConfirm(message,{title,confirmText='Sim, continuar',cancelText='Voltar',danger=false}={}){
  return showDialog({title,message,confirmText,cancelText,danger});
+}
+
+(function(){
+ const saved=localStorage.getItem('trilha-theme');
+ if(saved==='dark'||(!saved&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.body.classList.add('dark');
+ document.addEventListener('change',e=>{
+  if(e.target.id==='darkToggle'){
+   document.body.classList.toggle('dark',e.target.checked);
+   localStorage.setItem('trilha-theme',e.target.checked?'dark':'light');
+  }
+ });
+})();
+function confetti(){
+ const canvas=document.createElement('canvas');canvas.className='confetti-canvas';
+ canvas.width=innerWidth;canvas.height=innerHeight;document.body.appendChild(canvas);
+ const ctx=canvas.getContext('2d');
+ const colors=['#14b981','#f5a623','#2dd4a7','#1668dc','#ffd98a'];
+ const parts=Array.from({length:140},()=>({x:Math.random()*canvas.width,y:-20-Math.random()*canvas.height*.4,w:6+Math.random()*7,h:8+Math.random()*8,vy:2.2+Math.random()*3,vx:-1.6+Math.random()*3.2,rot:Math.random()*Math.PI,vr:-.12+Math.random()*.24,color:colors[Math.floor(Math.random()*colors.length)]}));
+ const start=performance.now();
+ (function frame(now){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  parts.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
+  if(now-start<2800)requestAnimationFrame(frame);else canvas.remove();
+ })(start);
 }
 </script></body></html>
