@@ -211,7 +211,33 @@ h1,h2,h3,.brand{font-family:'Sora',sans-serif;letter-spacing:-.4px;color:var(--n
 @keyframes tdFade{from{opacity:0}to{opacity:1}}
 @keyframes tdUp{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 </style>
-<link rel="preload" as="script" href="/questions-1.js"><link rel="preload" as="script" href="/questions-2.js"><link rel="preload" as="script" href="/questions-3.js"><link rel="preload" as="script" href="/questions-4.js"><link rel="preload" as="script" href="/questions-5.js"><link rel="preload" as="script" href="/questions-6.js"><link rel="preload" as="script" href="/questions-7.js"></head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
+<link rel="preload" as="script" href="/questions-1.js"><link rel="preload" as="script" href="/questions-2.js"><link rel="preload" as="script" href="/questions-3.js"><link rel="preload" as="script" href="/questions-4.js"><link rel="preload" as="script" href="/questions-5.js"><link rel="preload" as="script" href="/questions-6.js"><link rel="preload" as="script" href="/questions-7.js">
+<style>
+/* Design v2: linguagem do menu lateral em todo o app */
+body{background:linear-gradient(180deg,#eef4fb 0,#f6f9fd 320px)}
+.panel,.card,.stat-card,.exam-card,.landing-card,.profile-card,.profile-data{border-radius:20px!important;border:1px solid #e2ebf5!important;box-shadow:0 10px 28px rgba(10,26,56,.07)!important}
+.welcome-card,.resume-card,.goal-card,.price-card{border-radius:22px!important;box-shadow:0 16px 36px rgba(10,26,56,.22)!important}
+.topbar{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(10px);border-bottom:1px solid #e6eef7!important}
+.bottom-nav{background:rgba(255,255,255,.92)!important;backdrop-filter:blur(12px);border-top:1px solid #e2ebf5!important;box-shadow:0 -8px 24px rgba(10,26,56,.08)}
+.bottom-nav button{border-radius:14px}
+.bottom-nav button.active{background:#e4f7ef;color:#0b7d5f!important}
+.option{border-radius:16px!important;border:1.5px solid #e2ebf5!important;transition:all .15s ease}
+.option:hover{border-color:#9fd8c3!important}
+.option.selected{border-color:#14b981!important;background:#e9f9f2!important;box-shadow:0 8px 20px rgba(20,185,129,.16)}
+.chip{border-radius:999px!important}
+.chip.active{background:#0a1a38!important;color:#7ef0c9!important;border-color:#0a1a38!important}
+.btn{border-radius:13px!important}
+.btn.outline{border:1.5px solid #d7e4f2!important;background:#fff}
+.eyebrow{color:#0b7d5f!important}
+h2{letter-spacing:-.6px}
+.progress-track,.goal-track{border-radius:999px!important;overflow:hidden}
+.progress-fill,.goal-fill{background:linear-gradient(90deg,#14b981,#2dd4a7)!important}
+input[type=text],input[type=email],input[type=password]{border-radius:13px!important;border:1.5px solid #d7e4f2!important}
+input:focus{outline:2px solid rgba(20,185,129,.45);border-color:#14b981!important}
+.free-note,.content-note,.privacy-note{border-radius:18px!important}
+.rank-row{border-radius:16px!important}
+</style>
+</head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
 
 const SUPABASE_URL='https://prvsutyicrawtzqjsega.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_hlHASxlkWPw08Jp-1taL9A_hQUoM5Um';
