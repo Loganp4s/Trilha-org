@@ -5,6 +5,7 @@ import portugues from './banks/portugues.mjs';
 import exatas from './banks/exatas.mjs';
 import direito from './banks/direito.mjs';
 import informaticaGerais from './banks/informatica-gerais.mjs';
+import cargos from './banks/cargos.mjs';
 
 // RNG determinístico (mulberry32) para o banco ser reproduzível.
 let seed = 20261215;
@@ -38,6 +39,7 @@ const raw = [
   ...exatas(h),
   ...direito(h),
   ...informaticaGerais(h),
+  ...cargos(h),
 ];
 
 // Validação e deduplicação por enunciado normalizado.
@@ -57,7 +59,7 @@ for (const q of raw) {
   valid.push(q);
 }
 
-// Cotas por matéria e nível: total exato de 5.000 (2.500 por nível).
+// Cotas por matéria e nível: 5.000 da base comum + 1.440 específicas por cargo = 6.440.
 const QUOTAS = {
   'Língua Portuguesa': 800,
   'Matemática': 800,
@@ -68,6 +70,19 @@ const QUOTAS = {
   'Ética e Administração Pública': 400,
   'Conhecimentos Gerais': 400,
   'Ética e Cidadania': 300,
+  // Específicas por cargo: 120 por matéria (1.440 no total).
+  'Pedagogia': 120,
+  'Legislação Educacional': 120,
+  'Nutrição e Segurança Alimentar': 120,
+  'Higiene e Manipulação de Alimentos': 120,
+  'Legislação de Trânsito': 120,
+  'Segurança Pública e Direitos Humanos': 120,
+  'Redação Oficial': 120,
+  'Arquivologia e Atendimento ao Público': 120,
+  'SUS e Saúde Coletiva': 120,
+  'Epidemiologia Básica': 120,
+  'Segurança do Trabalho': 120,
+  'Limpeza e Conservação': 120,
 };
 const selected = [];
 for (const [subject, quota] of Object.entries(QUOTAS)) {
@@ -113,8 +128,8 @@ const bank = interleaved.map((q, i) => {
   };
 });
 
-// Banco dividido em 5 arquivos de 1.000 questões (carregamento e publicação mais leves).
-for (let part = 0; part < 5; part++) {
+// Banco dividido em arquivos de 1.000 questões (carregamento e publicação mais leves).
+for (let part = 0; part < Math.ceil(bank.length / 1000); part++) {
   const slice = bank.slice(part * 1000, (part + 1) * 1000);
   writeFileSync(new URL(`../questions-${part + 1}.js`, import.meta.url),
     'window.QUESTION_BANK=(window.QUESTION_BANK||[]).concat(' + JSON.stringify(slice) + ');\n');
