@@ -567,6 +567,17 @@ body.dark .fold>summary small{color:#8fb3e8}
 .goal-card>span:first-child,.goal-card .goal-ico{font-size:20px!important;display:inline-block}
 .goal-card p{font-size:12px!important;margin:2px 0 8px!important}
 </style>
+
+<style>
+/* Padrao unico de card da home (modelo do dourado) */
+.daily-card,.goal-card,.review-card,.resume-card{min-height:104px!important;padding:14px 16px!important;margin-bottom:10px!important;border-radius:20px!important;display:flex;flex-direction:column;justify-content:center}
+.daily-card{flex-direction:row!important;align-items:center}
+.goal-card{background:#fffdf8!important}
+body.dark .goal-card{background:#0f2242!important;border:1px solid #1e3c63}
+body.dark .goal-card h3,body.dark .goal-card h2{color:#f2f7ff!important}
+body.dark .goal-card p{color:#b3c6e2!important}
+.review-card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
 </head><body><div id="trilha-loader"><div class="tl-logo" id="tlLogo"></div><div class="tl-word">trilha<span>.</span></div>
 <div class="tl-ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle class="tl-track" cx="66" cy="66" r="58" fill="none" stroke-width="9"/><circle class="tl-bar" id="tlBar" cx="66" cy="66" r="58" fill="none" stroke-width="9" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div class="tl-pct" id="tlPct">0%</div></div>
 <div class="tl-phrase" id="tlPhrase">Abrindo sua trilha…</div></div><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
