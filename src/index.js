@@ -218,6 +218,8 @@ async function handleApi(request, env) {
 
 if (path === "/api/my-attempts" && request.method === "DELETE") {
     try {
+      const access = await userAccess(env, user.id);
+      if (!access.hasAccess) return json({ error: "reset_requires_access", message: "O reset fica disponível depois de desbloquear o acesso vitalício." }, 403);
       await db(env, "attempts?user_id=eq." + encodeURIComponent(user.id), { method: "DELETE", prefer: "return=minimal" });
       return json({ deleted: true, access: await userAccess(env, user.id) });
     } catch (error) {
