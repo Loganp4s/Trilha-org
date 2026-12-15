@@ -39,6 +39,6 @@ revoke insert on public.attempts from authenticated;
 
 -- O Worker acessa as tabelas via PostgREST com a chave secreta (role service_role).
 -- Sem estes grants, o banco responde 403 (42501) mesmo com a chave correta.
-grant select, insert, update on public.attempts to service_role;
+grant select, insert, update, delete on public.attempts to service_role;
 grant select, insert, update on public.billing_orders to service_role;
 grant select, insert, update on public.access_entitlements to service_role;
