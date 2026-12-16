@@ -111,6 +111,103 @@ async function verifyPayment(env, payload) {
   return { verified: true, alreadyPaid: false, userId: order.user_id };
 }
 
+async function hmacSha1Hex(key, message) {
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(message));
+  return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function findOrCreateUserByEmail(env, email, name) {
+  const headers = {
+    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+    authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+    "content-type": "application/json"
+  };
+  const createRes = await fetch(SUPABASE_URL + "/auth/v1/admin/users", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      email,
+      email_confirm: true,
+      password: crypto.randomUUID() + crypto.randomUUID(),
+      user_metadata: { full_name: name || "", source: "kiwify" }
+    })
+  });
+  if (createRes.ok) {
+    const created = await createRes.json();
+    if (created?.id) return created.id;
+  }
+  // User probably already exists: page through admin list to find by email.
+  for (let page = 1; page <= 20; page++) {
+    const listRes = await fetch(SUPABASE_URL + "/auth/v1/admin/users?page=" + page + "&per_page=200", { headers });
+    if (!listRes.ok) break;
+    const data = await listRes.json().catch(() => null);
+    const users = Array.isArray(data?.users) ? data.users : [];
+    const match = users.find(u => (u.email || "").toLowerCase() === email);
+    if (match) return match.id;
+    if (users.length < 200) break;
+  }
+  return null;
+}
+
+async function handleKiwifyWebhook(request, env) {
+  const token = String(env.KIWIFY_WEBHOOK_TOKEN || "");
+  if (!token) return json({ error: "kiwify_not_configured" }, 503);
+  const rawBody = await request.text();
+  const signature = new URL(request.url).searchParams.get("signature") || "";
+  const expected = await hmacSha1Hex(token, rawBody);
+  if (!signature || signature.toLowerCase() !== expected) return json({ error: "invalid_signature" }, 401);
+  let payload;
+  try { payload = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400); }
+
+  const eventType = String(payload.webhook_event_type || "");
+  const email = String(payload.Customer?.email || "").trim().toLowerCase();
+  const name = String(payload.Customer?.full_name || "").slice(0, 120);
+  const orderId = String(payload.order_id || "");
+  const amountCents = Number(payload.Commissions?.charge_amount || 0);
+
+  if (eventType === "order_approved" && payload.order_status === "paid") {
+    if (!email || !orderId) return json({ error: "missing_customer" }, 400);
+    const userId = await findOrCreateUserByEmail(env, email, name);
+    if (!userId) return json({ error: "user_lookup_failed" }, 500);
+    await db(env, "access_entitlements", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=representation",
+      body: { user_id: userId, active: true, source: "kiwify", updated_at: new Date().toISOString() }
+    });
+    await db(env, "billing_orders", {
+      method: "POST",
+      prefer: "resolution=ignore-duplicates,return=minimal",
+      body: {
+        user_id: userId,
+        order_nsu: "kiwify_" + orderId,
+        amount_cents: amountCents || 1990,
+        status: "paid",
+        paid_at: new Date().toISOString()
+      }
+    }).catch(() => null);
+    return json({ received: true, granted: true });
+  }
+
+  if (eventType === "order_refunded" || eventType === "chargeback") {
+    if (email) {
+      const userId = await findOrCreateUserByEmail(env, email, name).catch(() => null);
+      if (userId) {
+        await db(env, "access_entitlements?user_id=eq." + encodeURIComponent(userId) + "&source=eq.kiwify", {
+          method: "PATCH",
+          prefer: "return=minimal",
+          body: { active: false, updated_at: new Date().toISOString() }
+        }).catch(() => null);
+      }
+    }
+    return json({ received: true, revoked: true });
+  }
+
+  return json({ received: true, ignored: eventType || "unknown" });
+}
+
 async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -128,6 +225,14 @@ async function handleApi(request, env) {
       // InfinitePay webhooks are unsigned. Only payment_check can authorize access.
       return json({ received: true, verified: result.verified });
     } catch (error) {
+      return json({ error: "webhook_processing_failed" }, 500);
+    }
+  }
+
+  if (path === "/api/kiwify-webhook" && request.method === "POST") {
+    try { return await handleKiwifyWebhook(request, env); }
+    catch (error) {
+      console.error("Trilha kiwify webhook failed:", error?.message || error);
       return json({ error: "webhook_processing_failed" }, 500);
     }
   }
