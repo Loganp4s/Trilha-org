@@ -612,6 +612,20 @@ body.dark .goal-card p{color:#b3c6e2!important}
  .rank-person b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 </style>
+<style>
+.prefs-overlay{position:fixed;inset:0;background:rgba(6,18,38,.72);z-index:90;display:grid;place-items:center;padding:16px;overflow:auto}
+.prefs-card{background:#fff;border-radius:22px;max-width:440px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.prefs-card h2{margin:4px 0 6px;font-size:21px;color:#0a1a38}
+.prefs-card p{color:#5b6b82;font-size:13px;line-height:1.5;margin:0 0 14px}
+.prefs-card label{display:block;font-size:12px;font-weight:700;color:#33445e;margin:14px 0 6px}
+.prefs-card input[type=text],.prefs-card select{width:100%;padding:11px 12px;border:1px solid #dbe3ef;border-radius:10px;font-size:14px;box-sizing:border-box}
+.prefs-chips{display:flex;flex-wrap:wrap;gap:8px}
+.prefs-chip{border:1.5px solid #dbe3ef;background:#f7f9fc;border-radius:99px;padding:8px 13px;font-size:13px;font-weight:600;color:#33445e;cursor:pointer}
+.prefs-chip.on{background:#0b7d5f;border-color:#0b7d5f;color:#fff}
+.prefs-actions{display:flex;gap:10px;margin-top:20px}
+.prefs-actions .btn{flex:1}
+body.dark .prefs-card{background:#0e2242}body.dark .prefs-card h2{color:#fff}body.dark .prefs-chip{background:#12294d;color:#dbe7f7;border-color:#27436e}
+</style>
 </head><body><div id="trilha-loader"><div class="tl-logo" id="tlLogo"></div><div class="tl-word">trilha<span>.</span></div>
 <div class="tl-ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle class="tl-track" cx="66" cy="66" r="58" fill="none" stroke-width="9"/><circle class="tl-bar" id="tlBar" cx="66" cy="66" r="58" fill="none" stroke-width="9" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div class="tl-pct" id="tlPct">0%</div></div>
 <div class="tl-phrase" id="tlPhrase">Abrindo sua trilha…</div></div><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
@@ -660,7 +674,7 @@ async function syncUser(sessionUser){
   if(data){user.name=data.display_name&&data.display_name!=='Participante'?data.display_name:user.name;user.avatar=data.avatar_url||user.avatar;user.showInRanking=data.show_in_ranking!==false;}
  }catch(e){console.warn('Perfil:',e)}
  draftAvatar=undefined;
- await loadAttempts();await refreshAccess();
+ await loadAttempts();await refreshAccess();const _p=getPrefs();if(_p.level)level=_p.level;setTimeout(maybeOnboarding,600);
 }
 
 let recoveryMode=false;
@@ -870,6 +884,7 @@ function profileView(){
    ${profileMsg?`<div class="form-msg ${profileMsg.startsWith('✓')?'ok':'err'}">${esc(profileMsg)}</div>`:''}
    <button class="btn primary full" id="saveProfile">Salvar alterações</button>
   </div>
+  <button class="btn outline full" id="editPrefs" style="margin-top:12px">🎯 Meu objetivo e cargos</button>
   <button class="btn outline full" id="logout" style="margin-top:12px">↪ Sair da conta</button>
  </section>
  <section class="panel profile-data"><h3>Resumo da preparação</h3>
@@ -1221,6 +1236,47 @@ function showSaving(){
  };
 }
 
+
+const SPECIFIC_SUBJECTS=()=>CARGOS.flatMap(c=>c.specific);
+function prefsKey(){return 'trilha-prefs-'+(user?user.id:'anon')}
+function getPrefs(){try{return JSON.parse(localStorage.getItem(prefsKey())||'{}')}catch(e){return{}}}
+function savePrefs(p){localStorage.setItem(prefsKey(),JSON.stringify(p));if(p.level)level=p.level;}
+function maybeOnboarding(){if(!user)return;const p=getPrefs();if(p.done)return;if(document.querySelector('.prefs-overlay'))return;showPrefsForm(true);}
+function showPrefsForm(first){
+ const p=getPrefs();const cargos=p.cargos||[];
+ const ov=document.createElement('div');ov.className='prefs-overlay';
+ ov.innerHTML=`<div class="prefs-card" role="dialog" aria-modal="true">
+  <span class="eyebrow" style="color:#0b7d5f">SUA TRILHA, DO SEU JEITO</span>
+  <h2>${first?'Conta pra gente seu objetivo 🎯':'Meu objetivo e cargos'}</h2>
+  <p>Com isso, o desafio do dia e os simulados ficam direcionados pros cargos que você quer — nada de questão de outro cargo no seu caminho.</p>
+  <label>Como quer ser chamado(a)?</label>
+  <input type="text" id="pfName" maxlength="60" value="${esc(p.name||user.name||'')}" placeholder="Seu nome">
+  <label>Gênero</label>
+  <div class="prefs-chips" id="pfGender">${['Feminino','Masculino','Prefiro não dizer'].map(g=>`<button type="button" class="prefs-chip${p.gender===g?' on':''}" data-g="${g}">${g}</button>`).join('')}</div>
+  <label>Quais cargos você pretende prestar? (pode marcar mais de um)</label>
+  <div class="prefs-chips" id="pfCargos">${CARGOS.map(c=>`<button type="button" class="prefs-chip${cargos.includes(c.id)?' on':''}" data-c="${c.id}">${c.icon} ${c.label}</button>`).join('')}</div>
+  <label>Nível das provas</label>
+  <div class="prefs-chips" id="pfLevel">${['Ensino Médio','Ensino Superior'].map(l=>`<button type="button" class="prefs-chip${(p.level||level)===l?' on':''}" data-l="${l}">${l}</button>`).join('')}</div>
+  <label>Cidade onde quer prestar (opcional)</label>
+  <input type="text" id="pfCity" maxlength="60" value="${esc(p.city||'')}" placeholder="Ex.: Tucuruí - PA">
+  <label>Quanto tempo por dia pra estudar?</label>
+  <div class="prefs-chips" id="pfTime">${['15 min','30 min','1 hora','2 horas ou mais'].map(t=>`<button type="button" class="prefs-chip${p.studyTime===t?' on':''}" data-t="${t}">${t}</button>`).join('')}</div>
+  <div class="prefs-actions">${first?'':'<button class="btn outline" id="pfCancel">Cancelar</button>'}<button class="btn primary" id="pfSave">Salvar e continuar →</button></div>
+ </div>`;
+ document.body.appendChild(ov);
+ const single=(id,attr)=>{ov.querySelectorAll('#'+id+' .prefs-chip').forEach(b=>b.onclick=()=>{ov.querySelectorAll('#'+id+' .prefs-chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');});};
+ single('pfGender');single('pfLevel');single('pfTime');
+ ov.querySelectorAll('#pfCargos .prefs-chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+ const cancel=ov.querySelector('#pfCancel');if(cancel)cancel.onclick=()=>ov.remove();
+ ov.querySelector('#pfSave').onclick=()=>{
+  const val=(id,attr)=>ov.querySelector('#'+id+' .prefs-chip.on')?.dataset[attr]||'';
+  const np={done:true,name:ov.querySelector('#pfName').value.trim()||user.name,gender:val('pfGender','g'),cargos:[...ov.querySelectorAll('#pfCargos .prefs-chip.on')].map(b=>b.dataset.c),level:val('pfLevel','l')||level,city:ov.querySelector('#pfCity').value.trim(),studyTime:val('pfTime','t')};
+  savePrefs(np);if(np.name&&np.name!==user.name){user.name=np.name;sb.from('profiles').upsert({id:user.id,display_name:np.name}).then(()=>{},()=>{});}
+  ov.remove();render();
+ };
+}
+document.addEventListener('click',e=>{if(e.target.id==='editPrefs')showPrefsForm(false);});
+
 function dailyKey(){return 'trilha-daily-'+new Date().toISOString().slice(0,10)}
 function dailyDone(){return localStorage.getItem(dailyKey())==='done'}
 function dailyCard(){
@@ -1228,10 +1284,13 @@ function dailyCard(){
  return `<section class="daily-card"><span class="daily-ico">⚡</span><div><span class="eyebrow" style="color:#ffd98a">DESAFIO DO DIA</span><h3>5 questões rapidinhas</h3><p>Menos de 3 minutos pra manter o ritmo.</p></div><button class="btn" id="startDaily">Bora →</button></section>`;
 }
 function startDaily(){
- const pool=questionBank.filter(q=>q.level===level);
+ const prefs=getPrefs();const lvl=prefs.level||level;
+ const allSpecific=CARGOS.flatMap(c=>c.specific);
+ const mySpecific=CARGOS.filter(c=>(prefs.cargos||[]).includes(c.id)).flatMap(c=>c.specific);
+ const pool=questionBank.filter(q=>q.level===lvl&&(!allSpecific.includes(q.subject)||mySpecific.includes(q.subject)));
  const seed=new Date().toISOString().slice(0,10).split('').reduce((s,c)=>s+c.charCodeAt(0),0);
  const picked=[...pool].sort((a,b)=>((a.id.charCodeAt(2)+seed)%97)-((b.id.charCodeAt(2)+seed)%97)).slice(0,5);
- startExam({id:'desafio-dia-'+Date.now(),level,title:'Desafio do dia',subtitle:'5 questões rapidinhas',questions:picked});
+ startExam({id:'desafio-dia-'+Date.now(),level:lvl,title:'Desafio do dia',subtitle:'5 questões rapidinhas',questions:picked});
 }
 document.addEventListener('click',e=>{if(e.target.id==='startDaily')startDaily();});
 function achievements(){
