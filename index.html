@@ -595,6 +595,22 @@ body.dark .goal-card p{color:#b3c6e2!important}
 .resume-card .grow p{font-size:12.5px!important;line-height:1.5}
 .resume-card h3{font-size:16px!important;white-space:nowrap}
 </style>
+
+<style>
+/* Conferência A22 (360px): avatar do topo com margem e ranking com respiro */
+.topbar{padding-right:17px!important;box-sizing:border-box;max-width:100vw}
+.topbar>div{min-width:0}
+.breadcrumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{flex:none;margin-left:auto}
+.top-avatar{flex:none;margin-right:2px}
+@media(max-width:760px){
+ .ranking-header,.ranking-row{grid-template-columns:52px minmax(0,1fr) 48px 44px!important;gap:8px!important}
+ .ranking-header{font-size:7.5px!important;letter-spacing:.4px!important}
+ .ranking-header span{white-space:nowrap;overflow:hidden}
+ .rank-person{min-width:0}
+ .rank-person b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+</style>
 </head><body><div id="trilha-loader"><div class="tl-logo" id="tlLogo"></div><div class="tl-word">trilha<span>.</span></div>
 <div class="tl-ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle class="tl-track" cx="66" cy="66" r="58" fill="none" stroke-width="9"/><circle class="tl-bar" id="tlBar" cx="66" cy="66" r="58" fill="none" stroke-width="9" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div class="tl-pct" id="tlPct">0%</div></div>
 <div class="tl-phrase" id="tlPhrase">Abrindo sua trilha…</div></div><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/questions-1.js"></script><script src="/questions-2.js"></script><script src="/questions-3.js"></script><script src="/questions-4.js"></script><script src="/questions-5.js"></script><script src="/questions-6.js"></script><script src="/questions-7.js"></script><script>const $=s=>document.querySelector(s), letters='ABCDE';
