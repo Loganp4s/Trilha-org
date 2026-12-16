@@ -304,7 +304,7 @@ async function handleApi(request, env) {
     }
     try {
       const [profiles, attempts, entitlements, orders] = await Promise.all([
-        db(env, "profiles?select=id,created_at"),
+        fetch(SUPABASE_URL + "/auth/v1/admin/users?per_page=1000", {headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY}}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error("auth users "+r.status);return d.users||[];}),
         db(env, "attempts?select=id,created_at"),
         db(env, "access_entitlements?select=active,source"),
         db(env, "billing_orders?select=status,amount_cents,created_at&order=created_at.desc&limit=200")
